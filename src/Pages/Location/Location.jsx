@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import AddMap from "./AddLocation";
-import axios from "axios";
 import { MapPin } from "lucide-react";
 import LocationCard from "./LocationCard";
 import { useContext } from "react";
 import AuthContext from "../../Context/AuthContext";
+import axiosInstance from "../../utils/axiosInstance";
 
 const Location = () => {
     const { user, userLoading } = useContext(AuthContext)
@@ -13,7 +13,7 @@ const Location = () => {
     const { data: locationData = {}, refetch } = useQuery({
         queryKey: ["location", user.email],
         queryFn: async () => {
-            const { data: result } = await axios.get(`http://localhost:3000/locations?email=${user.email}`)
+            const { data: result } = await axiosInstance.get(`/locations?email=${user.email}`)
             return result
         },
         enabled: !!user || !userLoading

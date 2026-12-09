@@ -2,8 +2,8 @@ import { ArrowRight, Camera, CheckCircle2, Lock, Mail, Upload, User } from "luci
 import { auth } from "../../firebase.init";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import toast from "react-hot-toast";
-import axios from "axios";
 import { useNavigate } from "react-router";
+import axiosInstance from "../utils/axiosInstance";
 
 const SignUp = () => {
     const navigate = useNavigate()
@@ -18,7 +18,7 @@ const SignUp = () => {
                     uid: result.user.uid,
                 }
                 try {
-                    const result = await axios.post("http://localhost:3000/user", user)
+                    const result = await axiosInstance.post(`/user`, user)
                     console.log(result)
                     if (!result.insertedId && !result.status === 200) {
                         throw new Error('Internal server error')

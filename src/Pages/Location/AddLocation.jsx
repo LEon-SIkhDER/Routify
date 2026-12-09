@@ -1,9 +1,10 @@
-import axios from 'axios';
 import { Image, Link2, MapPin } from 'lucide-react';
 import React, { useContext, useRef, } from 'react';
 import toast from 'react-hot-toast';
 import AuthContext from '../../Context/AuthContext';
 import { useNavigate } from 'react-router';
+import axiosInstance from '../../utils/axiosInstance';
+import axios from 'axios';
 
 const AddMap = ({ refetch }) => {
     const { user } = useContext(AuthContext)
@@ -46,7 +47,7 @@ const AddMap = ({ refetch }) => {
             const mapObject = { locationName, mapUrl, images: imageUrls, description, email: user.email, userId: user.uid }
 
             toast.loading("Inserting map", { id: toastId })
-            const { data: result } = await axios.post("http://localhost:3000/location", mapObject)
+            const { data: result } = await axiosInstance.post("/location", mapObject)
             if (!result.insertedId) {
                 throw new Error("Insert failed")
             }
