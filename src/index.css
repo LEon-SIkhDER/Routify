@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@plugin "daisyui";
+
+/* .active,
+.active:hover {
+    background-color: #ecfdf5;
+    color: #047857;
+    font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+
+} */
+.active,
+.active:hover {
+    background-color: rgba(6, 78, 59, 0.5);
+    color: #34d399;
+}
