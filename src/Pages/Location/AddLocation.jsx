@@ -26,6 +26,7 @@ const AddMap = ({ refetch }) => {
         const locationName = e.target.locationName.value
         const description = e.target.description.value
         const mapUrl = e.target.mapUrl.value
+        const owner = e.target.owner.value
         const images = e.target.images.files
         console.log(images)
 
@@ -44,7 +45,7 @@ const AddMap = ({ refetch }) => {
                     }
                 }))
             }
-            const mapObject = { locationName, mapUrl, images: imageUrls, description, email: user.email, userId: user.uid }
+            const mapObject = { locationName, owner, mapUrl, images: imageUrls, description, email: user.email, userId: user.uid }
 
             toast.loading("Inserting map", { id: toastId })
             const { data: result } = await axiosInstance.post("/location", mapObject)
@@ -81,7 +82,7 @@ const AddMap = ({ refetch }) => {
                         <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
                     </form>
                     <div className="w-full max-w-md">
-                        <form onSubmit={handleAddMap} className="space-y-5 rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] p-6 sm:p-8 shadow-sm">
+                        <form onSubmit={handleAddMap} className="space-y-3 rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] p-4 sm:p-8 shadow-sm">
                             <div className="flex items-start gap-3">
                                 <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#ECFDF5] dark:bg-[#064E3B]/50 border border-[#A7F3D0] dark:border-[#065F46] text-[#047857] dark:text-[#34D399] shrink-0" aria-hidden="true">
                                     <MapPin className="w-5 h-5" strokeWidth={2} />
@@ -97,7 +98,7 @@ const AddMap = ({ refetch }) => {
                             </div>
 
 
-                            <div className="space-y-2">
+                            <div className="space-y-1">
                                 <label htmlFor="image" className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                                     <Image className="w-4 h-4 text-[#047857] dark:text-[#34D399]" strokeWidth={2} />
                                     Location image
@@ -108,7 +109,7 @@ const AddMap = ({ refetch }) => {
                                 </p> */}
                             </div>
 
-                            <div className="space-y-2">
+                            <div className="space-y-1">
                                 <label htmlFor="locationName" className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                                     <MapPin className="w-4 h-4 text-[#047857] dark:text-[#34D399]" strokeWidth={2} />
                                     Location Name
@@ -123,16 +124,24 @@ const AddMap = ({ refetch }) => {
                                 />
                             </div>
 
-                            <div className="space-y-2">
+
+                            <div className="space-y-1">
+                                <label htmlFor="mapUrl" className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                                    <Link2 className="w-4 h-4 text-[#047857] dark:text-[#34D399]" strokeWidth={2} />
+                                    Google Maps URL
+                                </label>
+                                <input required id="mapUrl" type="url" name="mapUrl" placeholder="https://maps.app.goo.gl/..." className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1220] px-4 py-3 text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B]/70 dark:placeholder:text-[#CBD5E1]/60 outline-none transition focus:border-[#047857] dark:focus:border-[#34D399] focus:ring-2 focus:ring-[#047857]/15 dark:focus:ring-[#34D399]/20" />
+                            </div>
+
+                            <div className="space-y-1">
                                 <label htmlFor="owner" className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                                     <UserRound
                                         className="w-4 h-4 text-[#047857] dark:text-[#34D399]"
                                         strokeWidth={2}
                                     />
-                                    Owner Name
+                                    Owner Name (optional)
                                 </label>
                                 <input
-                                    id="owner"
                                     type="text"
                                     name="owner"
                                     placeholder="Enter owner name"
@@ -140,14 +149,8 @@ const AddMap = ({ refetch }) => {
                                 />
                             </div>
 
-                            <div className="space-y-2">
-                                <label htmlFor="mapUrl" className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
-                                    <Link2 className="w-4 h-4 text-[#047857] dark:text-[#34D399]" strokeWidth={2} />
-                                    Google Maps URL
-                                </label>
-                                <input required id="mapUrl" type="url" name="mapUrl" placeholder="https://maps.app.goo.gl/..." className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1220] px-4 py-3 text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B]/70 dark:placeholder:text-[#CBD5E1]/60 outline-none transition focus:border-[#047857] dark:focus:border-[#34D399] focus:ring-2 focus:ring-[#047857]/15 dark:focus:ring-[#34D399]/20" />
-                            </div>
-                            <div className="space-y-2">
+
+                            <div className="space-y-1">
                                 <label htmlFor="description" className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                                     <Image className="w-4 h-4 text-[#047857] dark:text-[#34D399]" strokeWidth={2} />
                                     Description (optional)

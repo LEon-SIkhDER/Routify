@@ -1,7 +1,8 @@
-import { MapPin, ExternalLink, Pencil, Trash2, X } from 'lucide-react';
+import { MapPin, ExternalLink, Pencil, Trash2, X, UserRound } from 'lucide-react';
 import { useRef } from 'react';
 import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
+import noImage from "/noImage.jpg"
 
 const LocationCard = ({ location }) => {
     // * modal related code
@@ -34,22 +35,31 @@ const LocationCard = ({ location }) => {
             {/* First Image Only */}
             <div
                 onClick={() => imageModalRef.current?.showModal()}
-                className="select-none relative aspect-[4/3] overflow-hidden bg-[#F1F5F9] dark:bg-[#0B1220]">
+                className="select-none relative aspect-[4/3] overflow-hidden bg-[#F1F5F9] dark:bg-[#0B1220] relative">
+
                 <img
-                    src={location.images?.[0]?.image || "/placeholder.png"}
+                    src={location.images?.[0]?.image || noImage}
                     alt={location.locationName}
                     className="w-full h-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
                 />
+                {location.owner && (
+                    <span className="absolute left-2 top-2 inline-flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-white py-0.5 pl-0.5 pr-2.5 text-[11px] font-semibold text-[#0F172A] shadow-sm backdrop-blur-sm">
+                        <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#10B981] to-[#047857] text-white">
+                            <UserRound size={11} strokeWidth={2.5} />
+                        </span>
+                        <span className="truncate">{location.owner}</span>
+                    </span>
+                )}
             </div>
 
             {/* Card Content */}
-            <div className="p-3 sm:p-4 space-y-2">
+            <div className="p-2 sm:p-4 space-y-1">
 
                 <h3 className="text-sm sm:text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1">
                     {location.locationName}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 min-h-9">
+                <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 mb-3">
                     {location.description || "No description available."}
                 </p>
 
@@ -59,7 +69,7 @@ const LocationCard = ({ location }) => {
                         href={location.mapUrl}
                         target="_blank"
                         rel="noopener noreferrer" // ? why
-                        className="flex items-center justify-center gap-1.5 w-full rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] px-2 py-2.5 text-xs font-semibold text-white dark:text-[#0B1220] transition-colors"
+                        className="flex items-center justify-center gap-1.5 w-1/2 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
                     >
                         {/* <MapPin size={14} /> */}
                         View
@@ -70,7 +80,7 @@ const LocationCard = ({ location }) => {
                         href={location.destinationUrl}
                         target="_blank"
                         rel="noopener noreferrer" // ? why
-                        className="flex items-center justify-center gap-1.5 w-full rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] px-2 py-2.5 text-xs font-semibold text-white dark:text-[#0B1220] transition-colors"
+                        className="flex items-center justify-center gap-1.5 w-1/2 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
                     >
                         <MapPin size={14} />
                         Route
