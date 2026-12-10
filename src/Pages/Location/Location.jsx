@@ -11,7 +11,7 @@ const Location = () => {
 
 
     const { data: locationData = {}, refetch } = useQuery({
-        queryKey: ["location", user.email],
+        queryKey: ["locations", user.email],
         queryFn: async () => {
             const { data: result } = await axiosInstance.get(`/locations?email=${user.email}`)
             return result
