@@ -10,8 +10,8 @@ import useOwners from "../../Hooks/useOwners";
 const Location = () => {
     const { user, userLoading } = useContext(AuthContext)
 
-    const [search, setSearch] = useState()
-    const [owner, setOwner] = useState()
+    const [search, setSearch] = useState("")
+    const [owner, setOwner] = useState("")
 
     const { owners, ownersLoading } = useOwners()
     console.log(owners)
