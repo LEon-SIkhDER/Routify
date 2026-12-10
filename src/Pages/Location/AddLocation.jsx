@@ -1,4 +1,4 @@
-import { Image, Link2, MapPin, Plus } from 'lucide-react';
+import { Image, Link2, MapPin, Plus, UserRound } from 'lucide-react';
 import React, { useContext, useRef, } from 'react';
 import toast from 'react-hot-toast';
 import AuthContext from '../../Context/AuthContext';
@@ -119,6 +119,23 @@ const AddMap = ({ refetch }) => {
                                     name="locationName"
                                     placeholder="Enter the name of location"
                                     required
+                                    className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1220] px-4 py-3 text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B]/70 dark:placeholder:text-[#CBD5E1]/60 outline-none transition focus:border-[#047857] dark:focus:border-[#34D399] focus:ring-2 focus:ring-[#047857]/15 dark:focus:ring-[#34D399]/20"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label htmlFor="owner" className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                                    <UserRound
+                                        className="w-4 h-4 text-[#047857] dark:text-[#34D399]"
+                                        strokeWidth={2}
+                                    />
+                                    Owner Name
+                                </label>
+                                <input
+                                    id="owner"
+                                    type="text"
+                                    name="owner"
+                                    placeholder="Enter owner name"
                                     className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1220] px-4 py-3 text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B]/70 dark:placeholder:text-[#CBD5E1]/60 outline-none transition focus:border-[#047857] dark:focus:border-[#34D399] focus:ring-2 focus:ring-[#047857]/15 dark:focus:ring-[#34D399]/20"
                                 />
                             </div>

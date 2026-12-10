@@ -73,7 +73,7 @@ const LocationCard = ({ location }) => {
                         className="flex items-center justify-center gap-1.5 w-full rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] px-2 py-2.5 text-xs font-semibold text-white dark:text-[#0B1220] transition-colors"
                     >
                         <MapPin size={14} />
-                        Des
+                        Route
                         {/* <ExternalLink size={12} /> */}
                     </a>
                 </div>
