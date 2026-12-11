@@ -18,7 +18,7 @@ const Navbar = () => {
                 </NavLink>
                 <NavLink to="/profile" className="flex flex-col items-center justify-center gap-1 flex-1 py-2.5 px-3 rounded-xl text-xs text-[#64748B] dark:text-[#CBD5E1] font-medium hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2942]/60 transition-all">
                     {
-                        user.photoURL ?
+                        user?.photoURL ?
                             <img src={user.photoURL} className="h-6 w-6 rounded-full border border-gray-200" alt="" />
                             :
                             <User className="w-5 h-5" strokeWidth={2} />

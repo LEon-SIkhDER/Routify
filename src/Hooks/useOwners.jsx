@@ -6,7 +6,7 @@ import AuthContext from '../Context/AuthContext';
 const useOwners = () => {
     const { user, userLoading } = useContext(AuthContext)
     const { data: owners = [], isLoading: ownersLoading } = useQuery({
-        queryKey: ["owners", user.email],
+        queryKey: ["owners", user?.email],
         queryFn: async () => {
             const { data: result } = await axiosInstance.get(`/owners?email=${user.email}`)
             return result

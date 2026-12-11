@@ -18,7 +18,7 @@ const SignUp = () => {
                     uid: result.user.uid,
                 }
                 try {
-                    const result = await axiosInstance.post(`/user`, user)
+                    const {data:result} = await axiosInstance.post(`/user`, user)
                     console.log(result)
                     if (!result.insertedId && !result.status === 200) {
                         throw new Error('Internal server error')

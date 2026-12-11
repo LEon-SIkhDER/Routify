@@ -6,7 +6,7 @@ import animation from '../assets/routify-loading.json';
 
 const PrivateRoute = ({ children }) => {
     const { user, userLoading } = useContext(AuthContext);
-    if (!userLoading) {
+    if (userLoading) {
         return (
             <div className="min-h-dvh flex items-center justify-center">
                 <Lottie
