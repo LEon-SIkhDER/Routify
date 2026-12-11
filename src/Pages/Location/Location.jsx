@@ -94,6 +94,8 @@ const Location = () => {
                     <LocationCard key={location._id} location={location} />
                 ))}
             </div>
+
+            
         </div>
     );
 };
