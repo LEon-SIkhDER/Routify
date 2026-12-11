@@ -85,7 +85,6 @@ const Location = () => {
                             </option>
                         ))}
                     </select>
-
                 }
             </div>
 

@@ -4,7 +4,7 @@ import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
 import noImage from "/noImage.jpg"
 
-const LocationCard = ({ location, search, owner }) => {
+const LocationCard = ({ location}) => {
     // * modal related code
     const modalRef = useRef()
 
@@ -35,7 +35,7 @@ const LocationCard = ({ location, search, owner }) => {
             {/* First Image Only */}
             <div
                 onClick={() => imageModalRef.current?.showModal()}
-                className="select-none relative aspect-[4/3] overflow-hidden bg-[#F1F5F9] dark:bg-[#0B1220] relative">
+                className="select-none relative aspect-4/3 overflow-hidden bg-[#F1F5F9] dark:bg-[#0B1220] ">
 
                 <img
                     src={location.images?.[0]?.image || noImage}
@@ -90,7 +90,7 @@ const LocationCard = ({ location, search, owner }) => {
                 </a>
             </div>
 
-            <LocationActionModal modalRef={modalRef} location={location} search={search} owner={owner} />
+            <LocationActionModal modalRef={modalRef} location={location}  />
             <LocationImageModal modalRef={imageModalRef} images={location.images?.map((i) => i.image)}></LocationImageModal>
         </div>
     );

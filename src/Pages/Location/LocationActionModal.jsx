@@ -2,7 +2,7 @@ import { Pencil, Trash2, X } from "lucide-react";
 import LocationDelete from "./LocationDelete";
 import EditLocation from "./EditLocation";
 
-const LocationActionModal = ({ modalRef, location, search, owner }) => {
+const LocationActionModal = ({ modalRef, location }) => {
     if (!location) return null;
 
 
@@ -44,7 +44,7 @@ const LocationActionModal = ({ modalRef, location, search, owner }) => {
 
                 {/* Action Buttons */}
                 <div className="mt-5 grid grid-cols-2 gap-2.5">
-                    <EditLocation location={location} actionModalRef={modalRef} search={search} owner={owner} />
+                    <EditLocation location={location} actionModalRef={modalRef}  />
                     <LocationDelete id={location._id} modalRef={modalRef}></LocationDelete>
                 </div>
             </div>
