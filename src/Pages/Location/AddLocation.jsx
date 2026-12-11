@@ -100,10 +100,10 @@ const AddMap = ({ refetch }) => {
 
                             <div className="space-y-1">
                                 <label htmlFor="image" className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
-                                    <Image className="w-4 h-4 text-[#047857] dark:text-[#34D399]" strokeWidth={2} />
+                                    <Image  className="w-4 h-4 text-[#047857] dark:text-[#34D399]" strokeWidth={2} />
                                     Location image
                                 </label>
-                                <input type="file" name="images" accept="image/*" multiple className="w-full rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0B1220] px-3 py-2.5 text-sm text-[#64748B] dark:text-[#CBD5E1] file:mr-3 file:rounded-lg file:border-0 file:bg-[#047857] dark:file:bg-[#34D399] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white dark:file:text-[#0B1220] hover:file:bg-[#065F46] dark:hover:file:bg-[#6EE7B7] file:cursor-pointer cursor-pointer focus:outline-none focus:border-[#047857] dark:focus:border-[#34D399] transition-colors" />
+                                <input id='image' type="file" name="images" accept="image/*" multiple className="w-full rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0B1220] px-3 py-2.5 text-sm text-[#64748B] dark:text-[#CBD5E1] file:mr-3 file:rounded-lg file:border-0 file:bg-[#047857] dark:file:bg-[#34D399] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white dark:file:text-[#0B1220] hover:file:bg-[#065F46] dark:hover:file:bg-[#6EE7B7] file:cursor-pointer cursor-pointer focus:outline-none focus:border-[#047857] dark:focus:border-[#34D399] transition-colors" />
                                 {/* <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
                                     PNG, JPG or WEBP up to 5MB
                                 </p> */}
