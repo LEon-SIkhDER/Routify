@@ -66,12 +66,12 @@ const LocationCard = ({ location }) => {
             </div>
             <div className='flex-1'></div>
 
-            <div className='flex justify-between gap-1 px-2 pb-2'>
+            <div className='grid grid-cols-2 gap-1 px-2 pb-2'>
                 <a
                     href={location.mapUrl}
                     target="_blank"
                     rel="noopener noreferrer" // ? why
-                    className="flex items-center justify-center gap-1.5 w-1/2 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
+                    className="flex items-center justify-center gap-1.5  rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
                 >
                     {/* <MapPin size={14} /> */}
                     View
@@ -82,7 +82,7 @@ const LocationCard = ({ location }) => {
                     href={location.destinationUrl}
                     target="_blank"
                     rel="noopener noreferrer" // ? why
-                    className="flex items-center justify-center gap-1.5 w-1/2 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
+                    className="flex items-center justify-center gap-1.5  rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
                 >
                     <MapPin size={14} />
                     Route
