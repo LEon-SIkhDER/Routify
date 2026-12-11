@@ -4,7 +4,7 @@ import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
 import noImage from "/noImage.jpg"
 
-const LocationCard = ({ location }) => {
+const LocationCard = ({ location, search, owner }) => {
     // * modal related code
     const modalRef = useRef()
 
@@ -90,7 +90,7 @@ const LocationCard = ({ location }) => {
                 </a>
             </div>
 
-            <LocationActionModal modalRef={modalRef} location={location} />
+            <LocationActionModal modalRef={modalRef} location={location} search={search} owner={owner} />
             <LocationImageModal modalRef={imageModalRef} images={location.images?.map((i) => i.image)}></LocationImageModal>
         </div>
     );

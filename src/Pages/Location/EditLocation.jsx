@@ -1,14 +1,18 @@
 import axios from 'axios';
 import { Image, Link2, MapPin, Minus, Pencil, Plus, UserRound } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '../../utils/axiosInstance';
+import AuthContext from '../../Context/AuthContext';
 
-const EditLocation = ({ location, actionModalRef }) => {
+const EditLocation = ({ location, actionModalRef, search, owner }) => {
     const modalRef = useRef(null);
     const imageRef = useRef(null);
     const queryClient = useQueryClient();
+
+    const { user } = useContext(AuthContext)
+
 
     const [images, setImages] = useState(location?.images || []);
 
@@ -85,7 +89,7 @@ const EditLocation = ({ location, actionModalRef }) => {
                 throw new Error("Update failed");
             }
 
-            await queryClient.invalidateQueries({ queryKey: ["locations"] });
+            await queryClient.invalidateQueries({ queryKey: ["locations", user.email, search, owner] });
             toast.success("Updated Successfully", { id: toastId });
         } catch (error) {
             modalRef.current?.showModal();
