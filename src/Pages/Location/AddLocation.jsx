@@ -6,11 +6,11 @@ import { useNavigate } from 'react-router';
 import axiosInstance from '../../utils/axiosInstance';
 import axios from 'axios';
 
-const AddMap = ({ refetch }) => {
+const AddMap = ({ refetch, modalRef }) => {
     const { user } = useContext(AuthContext)
     const navigate = useNavigate()
     console.log(user)
-    const modalRef = useRef()
+    // const modalRef = useRef()
 
     const imageRef = useRef()
 
