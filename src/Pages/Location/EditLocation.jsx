@@ -85,7 +85,7 @@ const EditLocation = ({ location, actionModalRef }) => {
                 throw new Error("Update failed");
             }
 
-            await queryClient.invalidateQueries({ queryKey: ["location"] });
+            await queryClient.invalidateQueries({ queryKey: ["locations"] });
             toast.success("Updated Successfully", { id: toastId });
         } catch (error) {
             modalRef.current?.showModal();
