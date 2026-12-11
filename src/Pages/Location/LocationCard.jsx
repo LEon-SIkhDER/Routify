@@ -30,7 +30,7 @@ const LocationCard = ({ location }) => {
             onPointerCancel={handleTouchEnd}
             onContextMenu={(e) => e.preventDefault()}
             onDragStart={(e) => e.preventDefault()}
-            className="group overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] shadow-sm hover:shadow-md transition-all duration-300">
+            className="group flex flex-col h-full overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] shadow-sm hover:shadow-md transition-all duration-300">
 
             {/* First Image Only */}
             <div
@@ -53,42 +53,43 @@ const LocationCard = ({ location }) => {
             </div>
 
             {/* Card Content */}
-            <div className="p-2 sm:p-4 space-y-1">
+            <div className="p-2 sm:p-4 space-y-1 ">
 
                 <h3 className="text-sm sm:text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1">
                     {location.locationName}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 mb-3">
+                <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 flex-1">
                     {location.description || "No description available."}
                 </p>
 
-
-                <div className='flex justify-between gap-1'>
-                    <a
-                        href={location.mapUrl}
-                        target="_blank"
-                        rel="noopener noreferrer" // ? why
-                        className="flex items-center justify-center gap-1.5 w-1/2 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
-                    >
-                        {/* <MapPin size={14} /> */}
-                        View
-                        <ExternalLink size={12} />
-                    </a>
-
-                    <a
-                        href={location.destinationUrl}
-                        target="_blank"
-                        rel="noopener noreferrer" // ? why
-                        className="flex items-center justify-center gap-1.5 w-1/2 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
-                    >
-                        <MapPin size={14} />
-                        Route
-                        {/* <ExternalLink size={12} /> */}
-                    </a>
-                </div>
-
             </div>
+            <div className='flex-1'></div>
+
+            <div className='flex justify-between gap-1 px-2 pb-2'>
+                <a
+                    href={location.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer" // ? why
+                    className="flex items-center justify-center gap-1.5 w-1/2 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
+                >
+                    {/* <MapPin size={14} /> */}
+                    View
+                    <ExternalLink size={12} />
+                </a>
+
+                <a
+                    href={location.destinationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer" // ? why
+                    className="flex items-center justify-center gap-1.5 w-1/2 rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
+                >
+                    <MapPin size={14} />
+                    Route
+                    {/* <ExternalLink size={12} /> */}
+                </a>
+            </div>
+
             <LocationActionModal modalRef={modalRef} location={location} />
             <LocationImageModal modalRef={imageModalRef} images={location.images?.map((i) => i.image)}></LocationImageModal>
         </div>

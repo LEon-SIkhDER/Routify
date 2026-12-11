@@ -57,7 +57,7 @@ const AddMap = ({ refetch }) => {
         const locationName = e.target.locationName.value
         const description = e.target.description.value
         const mapUrl = e.target.mapUrl.value
-        const owner = e.target.owner.value
+        const owner = e.target.owner.value.trim()
         // const images = e.target.images.files
         console.log(images)
 
