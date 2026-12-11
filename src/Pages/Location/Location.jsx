@@ -17,7 +17,7 @@ const Location = () => {
     console.log(owners)
 
 
-    const { data: locationData = {}, refetch } = useQuery({
+    const { data: locationData = {}, isLoading, refetch } = useQuery({
         queryKey: ["locations", user.email, search, owner],
         queryFn: async () => {
             const { data: result } = await axiosInstance.get(`/locations?email=${user.email}&locationName=${search || ""}&owner=${owner || ""}`)
@@ -26,7 +26,8 @@ const Location = () => {
         enabled: !!user || !userLoading
     })
 
-    const locations = locationData.result || []
+    const locations = locationData.result || [...Array(10)]
+    // const locations = [...Array(10)]
     console.log(locations)
 
     return (
@@ -90,7 +91,7 @@ const Location = () => {
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5 mt-5 pb-20">
                 {locations.map(location => (
-                    <LocationCard key={location._id} location={location} search={search} owner={owner} />
+                    <LocationCard key={location?._id || location} location={location} loading={isLoading} />
                 ))}
             </div>
 

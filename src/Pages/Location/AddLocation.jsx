@@ -1,5 +1,5 @@
 import { Image, Link2, MapPin, Minus, Plus, UserRound } from 'lucide-react';
-import React, { useContext, useRef, useState, } from 'react';
+import  { useContext, useRef, useState, } from 'react';
 import toast from 'react-hot-toast';
 import AuthContext from '../../Context/AuthContext';
 import { useNavigate } from 'react-router';
@@ -86,6 +86,7 @@ const AddMap = ({ refetch }) => {
             await refetch()
             toast.success("Inserted Successfully", { id: toastId })
             e.target.reset()
+            setImages([])
         } catch (error) {
             modalRef.current.showModal()
             toast.error(error.message || "Something went wrong", { id: toastId })
@@ -262,7 +263,7 @@ const AddMap = ({ refetch }) => {
                 <button
                     type="button"
                     onClick={() => modalRef.current?.showModal()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#34D399] to-[#10B981] px-4 py-2.5 text-sm font-semibold text-[#0b1220] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_6px_16px_-4px_rgba(52,211,153,0.5)] transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-linear-to-b from-[#34D399] to-[#10B981] px-4 py-2.5 text-sm font-semibold text-[#0b1220] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_6px_16px_-4px_rgba(52,211,153,0.5)] transition-transform active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
                 >
                     <Plus className="w-4 h-4" strokeWidth={2.5} />
                     Add Location

@@ -1,6 +1,8 @@
 import { Pencil, Trash2, X } from "lucide-react";
 import LocationDelete from "./LocationDelete";
 import EditLocation from "./EditLocation";
+import noImage from "/noImage.jpg"
+
 
 const LocationActionModal = ({ modalRef, location }) => {
     if (!location) return null;
@@ -22,7 +24,7 @@ const LocationActionModal = ({ modalRef, location }) => {
                 {/* Location Header */}
                 <div className="flex items-center gap-3 pr-8">
                     <img
-                        src={location.images?.[0]?.image || "/placeholder.png"}
+                        src={location.images?.[0]?.image || noImage}
                         alt={location.locationName}
                         className="w-12 h-12 rounded-xl object-cover border border-[#E2E8F0] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#0B1220] shrink-0"
                     />

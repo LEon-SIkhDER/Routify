@@ -1,10 +1,11 @@
-import { MapPin, ExternalLink, Pencil, Trash2, X, UserRound } from 'lucide-react';
+import { MapPin, ExternalLink, UserRound } from 'lucide-react';
 import { useRef } from 'react';
 import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
 import noImage from "/noImage.jpg"
+import Skeleton from 'react-loading-skeleton';
 
-const LocationCard = ({ location}) => {
+const LocationCard = ({ location, loading }) => {
     // * modal related code
     const modalRef = useRef()
 
@@ -36,15 +37,23 @@ const LocationCard = ({ location}) => {
             <div
                 onClick={() => imageModalRef.current?.showModal()}
                 className="select-none relative aspect-4/3 overflow-hidden bg-[#F1F5F9] dark:bg-[#0B1220] ">
+                {
+                    loading ?
+                        <Skeleton
+                            height="100%"
+                            borderRadius={0}
+                            containerClassName="absolute inset-0 block leading-none"
+                        /> :
 
-                <img
-                    src={location.images?.[0]?.image || noImage}
-                    alt={location.locationName}
-                    className="w-full h-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                {location.owner && (
+                        <img
+                            src={location.images?.[0]?.image || noImage}
+                            alt={location.locationName}
+                            className="w-full h-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                }
+                {location?.owner && !loading && (
                     <span className="absolute left-2 top-2 inline-flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-white py-0.5 pl-0.5 pr-2.5 text-[11px] font-semibold text-[#0F172A] shadow-sm backdrop-blur-sm">
-                        <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#10B981] to-[#047857] text-white">
+                        <span className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-linear-to-b from-[#10B981] to-[#047857] text-white">
                             <UserRound size={11} strokeWidth={2.5} />
                         </span>
                         <span className="truncate">{location.owner}</span>
@@ -56,42 +65,60 @@ const LocationCard = ({ location}) => {
             <div className="p-2 sm:p-4 space-y-1 ">
 
                 <h3 className="text-sm sm:text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1">
-                    {location.locationName}
+                    {location?.locationName || <Skeleton width={100}></Skeleton>}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 flex-1">
-                    {location.description || "No description available."}
-                </p>
+                {
+                    loading ?
+                        <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 flex-1">
+                            <Skeleton height={20}></Skeleton>
+                        </p> :
+                        <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 flex-1">
+                            {location.description || "No description available."}
+                        </p>
+                }
 
             </div>
             <div className='flex-1'></div>
 
             <div className='grid grid-cols-2 gap-1 px-2 pb-2'>
-                <a
-                    href={location.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer" // ? why
-                    className="flex items-center justify-center gap-1.5  rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
-                >
-                    {/* <MapPin size={14} /> */}
-                    View
-                    <ExternalLink size={12} />
-                </a>
+                {
+                    loading ? <>
+                        <Skeleton height={32}></Skeleton>
+                        <Skeleton height={32}></Skeleton>
+                    </> : <>
+                        <a
+                            href={location.mapUrl}
+                            target="_blank"
+                            rel="noopener noreferrer" // ? why
+                            className="flex items-center justify-center gap-1.5  rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
+                        >
+                            {/* <MapPin size={14} /> */}
+                            View
+                            <ExternalLink size={12} />
+                        </a>
 
-                <a
-                    href={location.destinationUrl}
-                    target="_blank"
-                    rel="noopener noreferrer" // ? why
-                    className="flex items-center justify-center gap-1.5  rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
-                >
-                    <MapPin size={14} />
-                    Route
-                    {/* <ExternalLink size={12} /> */}
-                </a>
+                        <a
+                            href={location.destinationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer" // ? why
+                            className="flex items-center justify-center gap-1.5  rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
+                        >
+                            <MapPin size={14} />
+                            Route
+                            {/* <ExternalLink size={12} /> */}
+                        </a>
+                    </>
+                }
+
+
             </div>
-
-            <LocationActionModal modalRef={modalRef} location={location}  />
-            <LocationImageModal modalRef={imageModalRef} images={location.images?.map((i) => i.image)}></LocationImageModal>
+            {
+                !loading && <>
+                    <LocationActionModal modalRef={modalRef} location={location} />
+                    <LocationImageModal modalRef={imageModalRef} images={location.images?.map((i) => i.image)}></LocationImageModal>
+                </>
+            }
         </div>
     );
 };

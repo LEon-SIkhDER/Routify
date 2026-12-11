@@ -6,6 +6,8 @@ import { router } from './router.jsx';
 import { Toaster } from 'react-hot-toast';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AuthProvider from './Context/AuthProvider.jsx';
+import { SkeletonTheme } from 'react-loading-skeleton';
+import "react-loading-skeleton/dist/skeleton.css";
 
 const queryClient = new QueryClient()
 
@@ -20,7 +22,9 @@ createRoot(document.getElementById('root')).render(
     <Toaster></Toaster>
     <AuthProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <SkeletonTheme baseColor="#1E293B" highlightColor="#334155">
+          <RouterProvider router={router} />
+        </SkeletonTheme>
       </QueryClientProvider>
     </AuthProvider>
   </StrictMode>,
