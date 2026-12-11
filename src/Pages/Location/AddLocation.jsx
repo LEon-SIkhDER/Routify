@@ -1,16 +1,19 @@
 import { Image, Link2, MapPin, Minus, Plus, UserRound } from 'lucide-react';
-import  { useContext, useRef, useState, } from 'react';
+import { useContext, useRef, useState, } from 'react';
 import toast from 'react-hot-toast';
 import AuthContext from '../../Context/AuthContext';
 import { useNavigate } from 'react-router';
 import axiosInstance from '../../utils/axiosInstance';
 import axios from 'axios';
+import { useQueryClient } from '@tanstack/react-query';
 
 const AddMap = ({ refetch, modalRef }) => {
     const { user } = useContext(AuthContext)
     const navigate = useNavigate()
     console.log(user)
     // const modalRef = useRef()
+
+    const queryClient = useQueryClient()
 
     const imageRef = useRef()
 
@@ -83,6 +86,9 @@ const AddMap = ({ refetch, modalRef }) => {
             if (!result.insertedId) {
                 throw new Error("Insert failed")
             }
+            queryClient.invalidateQueries({
+                queryKey: ['owners']
+            });
             await refetch()
             toast.success("Inserted Successfully", { id: toastId })
             e.target.reset()
