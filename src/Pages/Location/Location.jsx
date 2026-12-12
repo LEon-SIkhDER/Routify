@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import AddMap from "./AddLocation";
-import { MapPin, Plus, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, Plus, Search, X } from "lucide-react";
 import LocationCard from "./LocationCard";
 import { useContext, useEffect, useRef, useState } from "react";
 import AuthContext from "../../Context/AuthContext";
@@ -66,26 +66,39 @@ const FloatingAddButton = ({ onClick }) => {
     );
 };
 
+const limit = 20
+
 const Location = () => {
     const { user, userLoading } = useContext(AuthContext)
 
     const [search, setSearch] = useState("")
     const [owner, setOwner] = useState("")
+    const [currentPage, setCurrentPage] = useState(1)
+    // 
+    const skip = (currentPage * limit) - limit
 
     const { owners, ownersLoading } = useOwners()
     console.log(owners)
 
 
     const { data: locationData = {}, isLoading, refetch } = useQuery({
-        queryKey: ["locations", user?.email, search, owner],
+        queryKey: ["locations", user?.email, search, owner, currentPage],
         queryFn: async () => {
-            const { data: result } = await axiosInstance.get(`/locations?email=${user.email}&locationName=${search || ""}&owner=${owner || ""}`)
+            const { data: result } = await axiosInstance.get(`/locations?email=${user.email}&locationName=${search || ""}&owner=${owner || ""}&skip=${skip}&limit=${limit}`)
             return result
         },
         enabled: !!user || !userLoading
     })
 
     const locations = locationData.result || [...Array(10)]
+    const totalPages = Math.ceil((locationData?.totalCount || 0) / limit);
+
+    const handlePageChange = (page) => {
+        if (page < 1 || page > totalPages || page === currentPage) return;
+        setCurrentPage(page);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     // const locations = [...Array(10)]
     console.log(locations)
     const timeOutId = useRef()
@@ -93,6 +106,7 @@ const Location = () => {
         clearTimeout(timeOutId.current)
         timeOutId.current = setTimeout(() => {
             setSearch(e.target.value)
+            setCurrentPage(1)
         }, 300);
     }
 
@@ -111,7 +125,10 @@ const Location = () => {
                 {
                     !ownersLoading && owners.length > 0 &&
                     <select
-                        onChange={(e) => setOwner(e.target.value)}
+                        onChange={(e) => {
+                            setOwner(e.target.value);
+                            setCurrentPage(1);
+                        }}
                         name="owner"
                         defaultValue=""
                         className="select select-bordered w-full h-11 min-h-11 rounded-xl 
@@ -132,22 +149,66 @@ const Location = () => {
                 }
             </div>
 
-            {
-                locations.length > 0 &&
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5 mt-5 pb-20">
-                    {locations.map(location => (
-                        <LocationCard key={location?._id || location} location={location} loading={isLoading} />
-                    ))}
-                </div>
-            }
+            <div className="pb-20">
+                {
+                    locations.length > 0 &&
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-5 mt-5">
+                        {locations.map(location => (
+                            <LocationCard key={location?._id || location} location={location} loading={isLoading} />
+                        ))}
+                    </div>
+                }
+                {!isLoading && totalPages > 1 && (
+                    <div className="mt-6 flex items-center justify-center gap-1.5 flex-wrap">
+                        <button
+                            type="button"
+                            onClick={() => handlePageChange(currentPage - 1)}
+                            disabled={currentPage === 1}
+                            aria-label="Previous page"
+                            className="inline-flex items-center justify-center w-10 h-9 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#10B981] hover:text-[#047857] dark:hover:text-[#34D399] disabled:opacity-40 disabled:pointer-events-none transition-all active:scale-95 cursor-pointer"
+                        >
+                            <ChevronLeft className="w-4 h-4" />
+                        </button>
+
+                        {[...Array(totalPages)].map((_, index) => {
+                            const page = index + 1;
+                            const isActive = currentPage === page;
+                            return (
+                                <button
+                                    key={page}
+                                    type="button"
+                                    onClick={() => handlePageChange(page)}
+                                    aria-current={isActive ? "page" : undefined}
+                                    className={`inline-flex items-center justify-center min-w-9 h-9 px-2.5 rounded-xl text-xs transition-all active:scale-95 cursor-pointer ${
+                                        isActive
+                                            ? "bg-linear-to-b from-[#34D399] to-[#10B981] text-[#0b1220] font-semibold shadow-sm"
+                                            : "border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] text-[#64748B] dark:text-[#CBD5E1] hover:border-[#10B981] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] font-medium"
+                                    }`}
+                                >
+                                    {page}
+                                </button>
+                            );
+                        })}
+
+                        <button
+                            type="button"
+                            onClick={() => handlePageChange(currentPage + 1)}
+                            disabled={currentPage === totalPages}
+                            aria-label="Next page"
+                            className="inline-flex items-center justify-center w-10 h-9 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#10B981] hover:text-[#047857] dark:hover:text-[#34D399] disabled:opacity-40 disabled:pointer-events-none transition-all active:scale-95 cursor-pointer"
+                        >
+                            <ChevronRight className="w-4 h-4" />
+                        </button>
+                    </div>
+                )}
+            </div>
             {
                 locations.length === 0 && (search || owner) &&
                 <NoResultFound></NoResultFound>
             }
             {
-                locations.length === 0 && (!search || !owner) &&
+                locations.length === 0 && (!search && !owner) &&
                 <NoDataAdded onAdd={() => addModalRef.current?.showModal()}></NoDataAdded>
-
             }
 
 

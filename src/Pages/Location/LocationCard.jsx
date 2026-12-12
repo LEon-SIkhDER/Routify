@@ -31,7 +31,7 @@ const LocationCard = ({ location, loading }) => {
             onPointerCancel={handleTouchEnd}
             onContextMenu={(e) => e.preventDefault()}
             onDragStart={(e) => e.preventDefault()}
-            className="group flex flex-col h-full overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] shadow-sm hover:shadow-md transition-all duration-300">
+            className="group active:scale-[0.99] flex flex-col h-full overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] shadow-sm hover:shadow-md transition-all duration-300">
 
             {/* First Image Only */}
             <div
