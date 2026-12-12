@@ -1,14 +1,70 @@
 import { useQuery } from "@tanstack/react-query";
 import AddMap from "./AddLocation";
-import { MapPin, Search, X } from "lucide-react";
+import { MapPin, Plus, Search, X } from "lucide-react";
 import LocationCard from "./LocationCard";
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import AuthContext from "../../Context/AuthContext";
 import axiosInstance from "../../utils/axiosInstance";
 import useOwners from "../../Hooks/useOwners";
 import LocationSearch from "./LocationSearch";
 import NoResultFound from "../../Components/NoResultFound/NoResultFound";
 import NoDataAdded from "../../Components/NoDataAdded/NoDataAdded";
+import { AnimatePresence, motion as Motion } from "motion/react";
+
+const FloatingAddButton = ({ onClick }) => {
+    const [showAddButton, setShowAddButton] = useState(false);
+
+    useEffect(() => {
+        let lastScrollY = window.scrollY;
+
+        const handleScroll = () => {
+            const currentScrollY = window.scrollY;
+
+            if (currentScrollY < 80) {
+                setShowAddButton(false);
+                lastScrollY = currentScrollY;
+                return;
+            }
+
+            const diff = currentScrollY - lastScrollY;
+
+            if (diff > 0) {
+                setShowAddButton(false);
+                lastScrollY = currentScrollY;
+            } else if (diff < -2) {
+                setShowAddButton(true);
+                lastScrollY = currentScrollY;
+            }
+        };
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+        };
+    }, []);
+
+    return (
+        <AnimatePresence>
+            {showAddButton && (
+                <Motion.button
+                    key="floating-add-location"
+                    type="button"
+                    onClick={onClick}
+                    initial={{ y: -24, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -24, opacity: 0 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    whileTap={{ scale: 0.96 }}
+                    className="fixed top-3 right-3 z-40 inline-flex items-center gap-2 rounded-xl bg-linear-to-b from-[#34D399] to-[#10B981] px-4 py-2.5 text-sm font-semibold text-[#0b1220] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_6px_16px_-4px_rgba(52,211,153,0.5)] cursor-pointer"
+                >
+                    <Plus className="w-4 h-4" strokeWidth={2.5} />
+                    Add Location
+                </Motion.button>
+            )}
+        </AnimatePresence>
+    );
+};
 
 const Location = () => {
     const { user, userLoading } = useContext(AuthContext)
@@ -43,7 +99,12 @@ const Location = () => {
     const addModalRef = useRef()
 
     return (
-        <div className="px-1 py-2 ">
+        <div className="px-1 py-2 relative ">
+
+
+            <FloatingAddButton onClick={() => addModalRef.current?.showModal()} />
+
+
             <AddMap refetch={refetch} modalRef={addModalRef}></AddMap>
             <div className="flex gap-2 items-end">
                 <LocationSearch setSearch={setSearch} handleSearch={handleSearch} search={search}></LocationSearch>

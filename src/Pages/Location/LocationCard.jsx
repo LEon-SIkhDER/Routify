@@ -1,4 +1,4 @@
-import { MapPin, ExternalLink, UserRound } from 'lucide-react';
+import { MapPin, ExternalLink, UserRound, Heart } from 'lucide-react';
 import { useRef } from 'react';
 import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
@@ -52,13 +52,20 @@ const LocationCard = ({ location, loading }) => {
                         />
                 }
                 {location?.owner && !loading && (
-                    <span className="absolute left-2 top-2 inline-flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-white py-0.5 pl-0.5 pr-2.5 text-[11px] font-semibold text-[#0F172A] shadow-sm backdrop-blur-sm">
+                    <span className="absolute left-2 top-2 inline-flex max-w-3/4 items-center gap-1.5 rounded-full bg-white py-0.5 pl-0.5 pr-2.5 text-[11px] font-semibold text-[#0F172A] shadow-sm backdrop-blur-sm">
                         <span className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-linear-to-b from-[#10B981] to-[#047857] text-white">
                             <UserRound size={11} strokeWidth={2.5} />
                         </span>
                         <span className="truncate">{location.owner}</span>
                     </span>
                 )}
+                {
+                    !loading &&
+                    <span className='absolute top-0 right-0 p-2'>
+                        <Heart size={20} className='' />
+                    </span>
+
+                }
             </div>
 
             {/* Card Content */}
@@ -71,7 +78,7 @@ const LocationCard = ({ location, loading }) => {
                 {
                     loading ?
                         <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 flex-1">
-                            <Skeleton height={20}></Skeleton>
+                            <Skeleton ></Skeleton>
                         </p> :
                         <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 flex-1">
                             {location.description || "No description available."}

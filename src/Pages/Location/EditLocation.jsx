@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { Image, Link2, MapPin, Minus, Pencil, Plus, UserRound } from 'lucide-react';
-import React, {  useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import axiosInstance from '../../utils/axiosInstance';
@@ -89,6 +89,7 @@ const EditLocation = ({ location, actionModalRef }) => {
             }
 
             await queryClient.invalidateQueries({ queryKey: ["locations"] });
+            queryClient.invalidateQueries({queryKey: ['owners']});
             toast.success("Updated Successfully", { id: toastId });
         } catch (error) {
             modalRef.current?.showModal();

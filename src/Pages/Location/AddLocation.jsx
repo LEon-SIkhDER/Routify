@@ -7,7 +7,7 @@ import axiosInstance from '../../utils/axiosInstance';
 import axios from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 
-const AddMap = ({ refetch, modalRef }) => {
+const AddMap = ({ refetch, modalRef, className }) => {
     const { user } = useContext(AuthContext)
     const navigate = useNavigate()
     console.log(user)
@@ -265,7 +265,7 @@ const AddMap = ({ refetch, modalRef }) => {
                     </div>
                 </div >
             </dialog >
-            <div className="flex justify-end">
+            <div className={`flex justify-end ${className}`}>
                 <button
                     type="button"
                     onClick={() => modalRef.current?.showModal()}
