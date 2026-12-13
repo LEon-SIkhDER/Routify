@@ -1,13 +1,16 @@
 import { MapPin, ExternalLink, UserRound, Heart } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
 import noImage from "/noImage.jpg"
 import Skeleton from 'react-loading-skeleton';
+import toast from 'react-hot-toast';
+import axiosInstance from '../../utils/axiosInstance';
 
 const LocationCard = ({ location, loading }) => {
     // * modal related code
     const modalRef = useRef()
+    const [favorite, setFavorite] = useState(location?.isFavorite || false)
 
     const timerRef = useRef(null);
 
@@ -23,6 +26,24 @@ const LocationCard = ({ location, loading }) => {
     };
     // * image modal related code
     const imageModalRef = useRef()
+
+    const handleFavorite = async (e, id) => {
+        e.stopPropagation()
+        const prevFavorite = favorite
+        try {
+            setFavorite((prev) => !prev)
+            const { data: result } = await axiosInstance.patch(`/favorite/${id}`, { isFavorite: !favorite })
+            console.log(result)
+            if (!result.modifiedCount) {
+                throw new Error("Failed to add favorite")
+            }
+        } catch (error) {
+            setFavorite(prevFavorite)
+            toast.error(error.message || "Something went wrong")
+        }
+
+        console.log(id, "is ready to add favorite")
+    }
 
     return (
         <div
@@ -61,8 +82,8 @@ const LocationCard = ({ location, loading }) => {
                 )}
                 {
                     !loading &&
-                    <span className='absolute top-0 right-0 p-2'>
-                        <Heart size={20} className='' />
+                    <span onClick={(e) => handleFavorite(e, location._id)} className='absolute top-0 right-0 p-2'>
+                        <Heart size={20} className={`${favorite ? "fill-red-500 text-red-500" : "text-white"}`} />
                     </span>
 
                 }

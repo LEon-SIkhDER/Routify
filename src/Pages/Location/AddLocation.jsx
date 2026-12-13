@@ -79,7 +79,7 @@ const AddMap = ({ refetch, modalRef, className }) => {
                     }
                 }))
             }
-            const mapObject = { locationName, owner, mapUrl, images: imageUrls, description, email: user.email, userId: user.uid }
+            const mapObject = { locationName, owner, mapUrl, images: imageUrls, description, email: user.email, userId: user.uid, isFavorite: false }
 
             toast.loading("Inserting map", { id: toastId })
             const { data: result } = await axiosInstance.post("/location", mapObject)
