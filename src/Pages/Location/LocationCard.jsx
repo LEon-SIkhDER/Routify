@@ -16,9 +16,10 @@ const LocationCard = ({ location, loading }) => {
 
 
     const handleTouchStart = () => {
+        if (imageModalRef.current?.open) return
         timerRef.current = setTimeout(() => {
             modalRef?.current?.showModal()
-        }, 400); // 600ms hold
+        }, 400);
     };
 
     const handleTouchEnd = () => {

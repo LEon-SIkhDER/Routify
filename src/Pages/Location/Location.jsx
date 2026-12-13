@@ -10,6 +10,7 @@ import LocationSearch from "./LocationSearch";
 import NoResultFound from "../../Components/NoResultFound/NoResultFound";
 import NoDataAdded from "../../Components/NoDataAdded/NoDataAdded";
 import { AnimatePresence, motion as Motion } from "motion/react";
+import LocationFilter from "./LocationFilter";
 
 const FloatingAddButton = ({ onClick }) => {
     const [showAddButton, setShowAddButton] = useState(false);
@@ -74,6 +75,7 @@ const Location = () => {
     const [search, setSearch] = useState("")
     const [owner, setOwner] = useState("")
     const [currentPage, setCurrentPage] = useState(1)
+    const [favoriteFirst, setFavoriteFirst] = useState(false)
     // 
     const skip = (currentPage * limit) - limit
 
@@ -82,9 +84,9 @@ const Location = () => {
 
 
     const { data: locationData = {}, isLoading, refetch } = useQuery({
-        queryKey: ["locations", user?.email, search, owner, currentPage],
+        queryKey: ["locations", user?.email, search, owner, currentPage, favoriteFirst],
         queryFn: async () => {
-            const { data: result } = await axiosInstance.get(`/locations?email=${user.email}&locationName=${search || ""}&owner=${owner || ""}&skip=${skip}&limit=${limit}`)
+            const { data: result } = await axiosInstance.get(`/locations?email=${user.email}&locationName=${search || ""}&owner=${owner || ""}&skip=${skip}&limit=${limit}&favoriteFirst=${favoriteFirst}`)
             return result
         },
         enabled: !!user || !userLoading
@@ -111,9 +113,11 @@ const Location = () => {
     }
 
     const addModalRef = useRef()
+    // * filter related code
+    const filterModalRef = useRef()
 
     return (
-        <div className="relative isolate mx-auto w-full max-w-7xl px-3 sm:px-6 pt-5 pb-28">
+        <div className="relative isolate mx-auto w-full max-w-7xl px-2 sm:px-6 pt-5 pb-28">
             {/* Soft emerald glow behind the header */}
             <div
                 aria-hidden="true"
@@ -156,30 +160,14 @@ const Location = () => {
                 <LocationSearch setSearch={setSearch} handleSearch={handleSearch} search={search}></LocationSearch>
                 {
                     !ownersLoading && owners.length > 0 &&
-                    <select
-                        onChange={(e) => {
-                            setOwner(e.target.value);
-                            setCurrentPage(1);
-                        }}
-                        name="owner"
-                        defaultValue=""
-                        className="select h-11 min-h-11 w-36 sm:w-52 shrink-0 rounded-xl border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] text-sm text-[#0F172A] dark:text-[#F1F5F9] cursor-pointer focus:outline-none focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/15"
-                    >
-                        <option value="">Select owner</option>
-
-                        {owners.map((owner) => (
-                            <option key={owner} value={owner}>
-                                {owner}
-                            </option>
-                        ))}
-                    </select>
+                    <LocationFilter modalRef={filterModalRef} setCurrentPage={setCurrentPage} setOwner={setOwner} owners={owners} setFavoriteFirst={setFavoriteFirst}></LocationFilter>
                 }
             </div>
 
             <div>
                 {
                     locations.length > 0 &&
-                    <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                    <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
                         {locations.map(location => (
                             <LocationCard key={location?._id || location} location={location} loading={isLoading} />
                         ))}
@@ -206,11 +194,10 @@ const Location = () => {
                                     type="button"
                                     onClick={() => handlePageChange(page)}
                                     aria-current={isActive ? "page" : undefined}
-                                    className={`inline-flex items-center justify-center min-w-11 h-11 px-3 rounded-full text-sm transition-all active:scale-95 cursor-pointer ${
-                                        isActive
-                                            ? "bg-linear-to-b from-[#34D399] to-[#10B981] text-[#0b1220] font-semibold shadow-sm"
-                                            : "border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] text-[#64748B] dark:text-[#CBD5E1] hover:border-[#10B981] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] font-medium"
-                                    }`}
+                                    className={`inline-flex items-center justify-center min-w-11 h-11 px-3 rounded-full text-sm transition-all active:scale-95 cursor-pointer ${isActive
+                                        ? "bg-linear-to-b from-[#34D399] to-[#10B981] text-[#0b1220] font-semibold shadow-sm"
+                                        : "border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] text-[#64748B] dark:text-[#CBD5E1] hover:border-[#10B981] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] font-medium"
+                                        }`}
                                 >
                                     {page}
                                 </button>
