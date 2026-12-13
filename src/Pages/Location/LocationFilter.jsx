@@ -1,6 +1,7 @@
 import { Heart, SlidersHorizontal, UserRound, X } from "lucide-react";
 
-const LocationFilter = ({ modalRef, setCurrentPage, setOwner, owners, setFavoriteFirst }) => {
+const LocationFilter = ({ modalRef, setCurrentPage, setOwner, owners, setFavoriteFirst, owner, favoriteFirst }) => {
+    const activeFilterCount = (owner ? 1 : 0) + (favoriteFirst ? 1 : 0);
     const handleFilter = (e) => {
         e.preventDefault()
         setCurrentPage(1)
@@ -119,12 +120,20 @@ const LocationFilter = ({ modalRef, setCurrentPage, setOwner, owners, setFavorit
             </dialog>
 
             <button
-                onClick={() => modalRef?.current.showModal()}
+                onClick={() => modalRef?.current?.showModal()}
                 type="button"
-                className="h-11 shrink-0 inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] px-3.5 sm:px-4 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#10B981]  transition-all active:scale-[0.98] cursor-pointer"
+                className={`h-11 shrink-0 inline-flex items-center gap-2 rounded-xl border px-3.5 sm:px-4 text-sm font-medium transition-all active:scale-[0.98] cursor-pointer ${activeFilterCount > 0
+                    ? "border-[#10B981] bg-[#ECFDF5] dark:bg-[#064E3B]/50 text-[#047857] dark:text-[#34D399]"
+                    : "border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#10B981]"
+                    }`}
             >
                 <SlidersHorizontal className="w-4 h-4 shrink-0" />
                 <span>Filter</span>
+                {activeFilterCount > 0 && (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#047857] dark:bg-[#34D399] px-1.5 text-xs font-semibold tabular-nums text-white dark:text-[#0B1220]">
+                        {activeFilterCount}
+                    </span>
+                )}
             </button>
         </>
     );

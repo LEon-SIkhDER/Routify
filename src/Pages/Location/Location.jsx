@@ -160,7 +160,7 @@ const Location = () => {
                 <LocationSearch setSearch={setSearch} handleSearch={handleSearch} search={search}></LocationSearch>
                 {
                     !ownersLoading && owners.length > 0 &&
-                    <LocationFilter modalRef={filterModalRef} setCurrentPage={setCurrentPage} setOwner={setOwner} owners={owners} setFavoriteFirst={setFavoriteFirst}></LocationFilter>
+                    <LocationFilter modalRef={filterModalRef} setCurrentPage={setCurrentPage} setOwner={setOwner} owners={owners} setFavoriteFirst={setFavoriteFirst} favoriteFirst={favoriteFirst} owner={owner}></LocationFilter>
                 }
             </div>
 
