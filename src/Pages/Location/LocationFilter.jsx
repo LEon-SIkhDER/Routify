@@ -1,7 +1,11 @@
+import { useContext } from "react";
 import { Heart, SlidersHorizontal, UserRound, X } from "lucide-react";
+import AuthContext from "../../Context/AuthContext";
 
 const LocationFilter = ({ modalRef, setCurrentPage, setOwner, owners, setFavoriteFirst, owner, favoriteFirst }) => {
-    const activeFilterCount = (owner ? 1 : 0) + (favoriteFirst ? 1 : 0);
+    const { settings } = useContext(AuthContext);
+    const defaultFavoriteFirst = Boolean(settings?.isFavorite);
+    const activeFilterCount = (owner ? 1 : 0) + (favoriteFirst !== defaultFavoriteFirst ? 1 : 0);
     const handleFilter = (e) => {
         e.preventDefault()
         setCurrentPage(1)
@@ -13,7 +17,7 @@ const LocationFilter = ({ modalRef, setCurrentPage, setOwner, owners, setFavorit
     const handleReset = () => {
         setOwner("");
         setCurrentPage(1);
-        setFavoriteFirst(false);  // add this once you wire up favoriteFirst
+        setFavoriteFirst(defaultFavoriteFirst);
         modalRef?.current?.close();
     };
     return (
@@ -64,7 +68,8 @@ const LocationFilter = ({ modalRef, setCurrentPage, setOwner, owners, setFavorit
                             </div>
 
                             <div className="relative shrink-0">
-                                <input type="checkbox" name="favoriteFirst" className="sr-only peer" />
+                                <input key={String(favoriteFirst)} type="checkbox" name="favoriteFirst" defaultChecked={favoriteFirst} className="sr-only peer"
+                                />
                                 <div className="relative w-11 h-6 rounded-full bg-[#CBD5E1] dark:bg-[#334155] peer-checked:bg-[#10B981] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
                             </div>
                         </label>

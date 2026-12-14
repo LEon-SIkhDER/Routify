@@ -70,12 +70,18 @@ const FloatingAddButton = ({ onClick }) => {
 const limit = 20
 
 const Location = () => {
-    const { user, userLoading } = useContext(AuthContext)
+    const { user, userLoading, settings } = useContext(AuthContext)
 
     const [search, setSearch] = useState("")
     const [owner, setOwner] = useState("")
     const [currentPage, setCurrentPage] = useState(1)
-    const [favoriteFirst, setFavoriteFirst] = useState(false)
+    const [favoriteFirst, setFavoriteFirst] = useState(Boolean(settings?.isFavorite) || false)
+
+    useEffect(() => {
+        if (typeof settings?.isFavorite === "boolean") {
+            setFavoriteFirst(settings.isFavorite);
+        }
+    }, [settings?.isFavorite]);
     // 
     const skip = (currentPage * limit) - limit
 
@@ -93,6 +99,7 @@ const Location = () => {
     })
 
     const locations = locationData.result || [...Array(10)]
+    // const locations = [...Array(10)]
     const totalPages = Math.ceil((locationData?.totalCount || 0) / limit);
 
     const handlePageChange = (page) => {
@@ -101,7 +108,6 @@ const Location = () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    // const locations = [...Array(10)]
     console.log(locations)
     const timeOutId = useRef()
     const handleSearch = (e) => {

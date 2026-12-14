@@ -89,6 +89,7 @@ const AddMap = ({ refetch, modalRef, className }) => {
             queryClient.invalidateQueries({
                 queryKey: ['owners']
             });
+            queryClient.invalidateQueries({ queryKey: ["profile-info"] });
             await refetch()
             toast.success("Inserted Successfully", { id: toastId })
             e.target.reset()

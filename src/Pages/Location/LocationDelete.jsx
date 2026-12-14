@@ -33,6 +33,7 @@ const LocationDelete = ({ id, modalRef }) => {
                     await queryClient.invalidateQueries({
                         queryKey: ['locations']
                     });
+                    queryClient.invalidateQueries({ queryKey: ["profile-info"] });
                     toast.success("Deleted", { id: toastId })
                 } catch (error) {
                     toast.error(error.message || "Something went wrong", { id: toastId })

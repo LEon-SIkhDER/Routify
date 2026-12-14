@@ -2,6 +2,8 @@
 
 @plugin "daisyui";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* .active,
 .active:hover {
     background-color: #ecfdf5;

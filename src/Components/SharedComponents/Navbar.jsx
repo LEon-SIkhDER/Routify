@@ -1,31 +1,83 @@
-import { Home, Map, User } from "lucide-react";
 import { useContext } from "react";
 import { NavLink } from "react-router";
+import { Home, MapPin, UserRound } from "lucide-react";
+import { LayoutGroup, motion as Motion, useReducedMotion } from "motion/react";
 import AuthContext from "../../Context/AuthContext";
 
+const NAV_ITEMS = [
+    { to: "/", end: true, label: "Home", icon: Home },
+    { to: "/location", label: "Places", icon: MapPin },
+    { to: "/profile", label: "Profile", icon: UserRound, isProfile: true },
+];
+
 const Navbar = () => {
-    const { user } = useContext(AuthContext)
+    const { user } = useContext(AuthContext);
+    const reduceMotion = useReducedMotion();
+
     return (
-        <nav className="fixed bottom-0 left-0 right-0 z-50 w-full max-w-4xl mx-auto p-2">
-            <div className="flex items-center justify-between gap-1 rounded-2xl bg-white/95 dark:bg-[#111C2E]/95 backdrop-blur-md border border-[#E2E8F0] dark:border-[#334155] shadow-md p-1">
-                <NavLink to="/" end className="flex flex-col items-center justify-center gap-1 flex-1 py-2.5 px-3 rounded-xl text-xs text-[#64748B] dark:text-[#CBD5E1] font-medium hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2942]/60 transition-all">
-                    <Home className="w-5 h-5" strokeWidth={2} />
-                    {/* <span>Home</span> */}
-                </NavLink>
-                <NavLink to="/location" className="flex flex-col items-center justify-center gap-1 flex-1 py-2.5 px-3 rounded-xl text-xs text-[#64748B] dark:text-[#CBD5E1] font-medium hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2942]/60 transition-all">
-                    <Map className="w-5 h-5" strokeWidth={2} />
-                    {/* <span>Map</span> */}
-                </NavLink>
-                <NavLink to="/profile" className="flex flex-col items-center justify-center gap-1 flex-1 py-2.5 px-3 rounded-xl text-xs text-[#64748B] dark:text-[#CBD5E1] font-medium hover:text-[#0F172A] dark:hover:text-[#F1F5F9] hover:bg-[#F8FAFC] dark:hover:bg-[#1B2942]/60 transition-all">
-                    {
-                        user?.photoURL ?
-                            <img src={user.photoURL} className="h-6 w-6 rounded-full border border-gray-200" alt="" />
-                            :
-                            <User className="w-5 h-5" strokeWidth={2} />
-                    }
-                    {/* <span>Profile</span> */}
-                </NavLink>
-            </div>
+        <nav
+            aria-label="Main navigation"
+            className="fixed bottom-0 inset-x-0 z-50 pointer-events-none px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        >
+            <LayoutGroup id="bottom-navbar">
+                <div className="pointer-events-auto relative mx-auto flex w-full max-w-sm items-center gap-1 rounded-full border border-[#E2E8F0]/90 dark:border-[#334155]/80 bg-white/85 dark:bg-[#111C2E]/88 backdrop-blur-xl p-1.5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16),0_2px_6px_rgba(15,23,42,0.06)] dark:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]">
+                    {NAV_ITEMS.map(({ to, end, label, icon, isProfile }) => {
+                        const Icon = icon;
+                        return (
+                            <NavLink
+                                key={to}
+                                to={to}
+                                end={end}
+                                className={({ isActive }) =>
+                                    `relative flex flex-1 items-center justify-center gap-1.5 h-11 rounded-full px-3 text-xs font-medium select-none transition-colors active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] ${
+                                        isActive
+                                            ? "text-[#047857] dark:text-[#34D399] font-semibold"
+                                            : "text-[#64748B] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]"
+                                    }`
+                                }
+                            >
+                                {({ isActive }) => (
+                                    <>
+                                        {isActive && (
+                                            <Motion.span
+                                                layoutId="navbar-active-pill"
+                                                aria-hidden="true"
+                                                transition={
+                                                    reduceMotion
+                                                        ? { duration: 0 }
+                                                        : { type: "spring", stiffness: 420, damping: 32 }
+                                                }
+                                                className="absolute inset-0 rounded-full border border-[#A7F3D0]/80 dark:border-[#10B981]/35 bg-[#ECFDF5] dark:bg-[#064E3B]/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(52,211,153,0.18),0_0_16px_-4px_rgba(16,185,129,0.35)]"
+                                            />
+                                        )}
+
+                                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                                            {isProfile && user?.photoURL ? (
+                                                <img
+                                                    src={user.photoURL}
+                                                    alt=""
+                                                    referrerPolicy="no-referrer"
+                                                    className={`h-6 w-6 rounded-full object-cover transition-all ${
+                                                        isActive
+                                                            ? "ring-2 ring-[#10B981] dark:ring-[#34D399]"
+                                                            : "ring-1 ring-[#CBD5E1] dark:ring-[#475569]"
+                                                    }`}
+                                                />
+                                            ) : (
+                                                <Icon
+                                                    className="w-[18px] h-[18px] shrink-0"
+                                                    strokeWidth={isActive ? 2.25 : 1.9}
+                                                />
+                                            )}
+                                            <span>{label}</span>
+                                        </span>
+                                    </>
+                                )}
+                            </NavLink>
+                        );
+                    })}
+                </div>
+            </LayoutGroup>
         </nav>
     );
 };

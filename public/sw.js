@@ -1,4 +1,4 @@
-const CACHE_NAME = "routify-v1";
+const CACHE_NAME = "routify-v2";
 const APP_SHELL = ["/", "/logo.png"];
 
 self.addEventListener("install", (event) => {

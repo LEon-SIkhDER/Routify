@@ -26,6 +26,8 @@ const LocationActionModal = ({ modalRef, location }) => {
                     <img
                         src={location.images?.[0]?.image || noImage}
                         alt={location.locationName}
+                        loading="lazy"
+                        decoding="async"
                         className="w-12 h-12 rounded-xl object-cover border border-[#E2E8F0] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#0B1220] shrink-0"
                     />
                     <div className="min-w-0">

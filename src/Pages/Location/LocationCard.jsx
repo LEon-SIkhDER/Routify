@@ -1,32 +1,66 @@
 import { MapPin, ExternalLink, UserRound, Heart } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
 import noImage from "/noImage.jpg"
 import Skeleton from 'react-loading-skeleton';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../utils/axiosInstance';
+import { useQueryClient } from '@tanstack/react-query';
 
 const LocationCard = ({ location, loading }) => {
+    const queryClient = useQueryClient();
     // * modal related code
     const modalRef = useRef()
+    const [showActionModal, setShowActionModal] = useState(false);
+    const [showImageModal, setShowImageModal] = useState(false);
     const [favorite, setFavorite] = useState(location?.isFavorite || false)
 
     const timerRef = useRef(null);
+    // * image modal related code
+    const imageModalRef = useRef()
 
+    useEffect(() => {
+        if (showActionModal && modalRef.current && !modalRef.current.open) {
+            modalRef.current.showModal();
+        }
+    }, [showActionModal]);
 
-    const handleTouchStart = () => {
-        if (imageModalRef.current?.open) return
+    useEffect(() => {
+        if (showImageModal && imageModalRef.current && !imageModalRef.current.open) {
+            imageModalRef.current.showModal();
+        }
+    }, [showImageModal]);
+
+    useEffect(() => {
+        return () => clearTimeout(timerRef.current);
+    }, []);
+
+    const handleTouchStart = (e) => {
+        if (loading || imageModalRef.current?.open || modalRef.current?.open) return;
+        if (e.target.closest("dialog")) return;
+        clearTimeout(timerRef.current);
         timerRef.current = setTimeout(() => {
-            modalRef?.current?.showModal()
+            if (modalRef.current) {
+                if (!modalRef.current.open) modalRef.current.showModal();
+            } else {
+                setShowActionModal(true);
+            }
         }, 400);
     };
 
     const handleTouchEnd = () => {
         clearTimeout(timerRef.current);
     };
-    // * image modal related code
-    const imageModalRef = useRef()
+
+    const handleOpenImageModal = () => {
+        if (loading) return;
+        if (imageModalRef.current) {
+            if (!imageModalRef.current.open) imageModalRef.current.showModal();
+        } else {
+            setShowImageModal(true);
+        }
+    };
 
     const handleFavorite = async (e, id) => {
         e.stopPropagation()
@@ -38,6 +72,7 @@ const LocationCard = ({ location, loading }) => {
             if (!result.modifiedCount) {
                 throw new Error("Failed to add favorite")
             }
+            queryClient.invalidateQueries({ queryKey: ["profile-info"] });
         } catch (error) {
             setFavorite(prevFavorite)
             toast.error(error.message || "Something went wrong")
@@ -57,7 +92,7 @@ const LocationCard = ({ location, loading }) => {
 
             {/* First Image Only */}
             <div
-                onClick={() => imageModalRef.current?.showModal()}
+                onClick={handleOpenImageModal}
                 className="select-none relative aspect-4/3 overflow-hidden bg-[#F1F5F9] dark:bg-[#0B1220] ">
                 {
                     loading ?
@@ -70,6 +105,8 @@ const LocationCard = ({ location, loading }) => {
                         <img
                             src={location.images?.[0]?.image || noImage}
                             alt={location.locationName}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                 }
@@ -142,12 +179,12 @@ const LocationCard = ({ location, loading }) => {
 
 
             </div>
-            {
-                !loading && <>
-                    <LocationActionModal modalRef={modalRef} location={location} />
-                    <LocationImageModal modalRef={imageModalRef} images={location.images?.map((i) => i.image)}></LocationImageModal>
-                </>
-            }
+            {!loading && showActionModal && (
+                <LocationActionModal modalRef={modalRef} location={location} />
+            )}
+            {!loading && showImageModal && (
+                <LocationImageModal modalRef={imageModalRef} images={location.images?.map((i) => i.image)} />
+            )}
         </div>
     );
 };

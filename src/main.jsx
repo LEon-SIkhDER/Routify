@@ -10,7 +10,13 @@ import { SkeletonTheme } from 'react-loading-skeleton';
 import "react-loading-skeleton/dist/skeleton.css";
 import SplashScreen from './Components/SplashScreen/SplashScreen.jsx';
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 2, 
+    },
+  },
+})
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

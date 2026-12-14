@@ -1,0 +1,176 @@
+import { SlidersHorizontal } from 'lucide-react';
+import React, { useContext, useRef } from 'react';
+import AuthContext from '../../Context/AuthContext';
+import axiosInstance from '../../utils/axiosInstance';
+import toast from 'react-hot-toast';
+
+const ProfilePreferences = () => {
+    const { user, selectedTheme, setTheme, settings, setSettings } = useContext(AuthContext)
+
+
+    const timerRef = useRef(null);
+    const favoriteTimerRef = useRef(null);
+
+    const handleThemeChange = (e) => {
+        const nextTheme = e.target.value
+        setTheme(nextTheme); // 1. Instant UI + localStorage update
+        // 2. Wait 600ms so rapid clicks (Dark -> Light -> System) only send 1 request
+        clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => {
+            if (!user?.email) return;
+            axiosInstance.patch(`/user/settings?email=${user.email}`, { theme: nextTheme })
+        }, 600);
+    };
+
+    const handleFavoriteChange = (e) => {
+        const nextFavorite = e.target.checked;
+        const prevFavorite = Boolean(settings?.isFavorite);
+        setSettings((prev) => ({ ...prev, isFavorite: nextFavorite }));
+
+        clearTimeout(favoriteTimerRef.current);
+        favoriteTimerRef.current = setTimeout(async () => {
+            if (!user?.email) return;
+            try {
+                await axiosInstance.patch(`/user/settings?email=${user.email}`, { isFavorite: nextFavorite });
+            } catch (error) {
+                setSettings((prev) => ({ ...prev, isFavorite: prevFavorite }));
+                toast.error(error?.response?.data?.message || error.message || "Failed to update preference");
+            }
+        }, 600);
+    };
+
+
+
+    return (
+        <section className="mt-6">
+            <div className="mb-2 px-1 flex items-center gap-1.5">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" strokeWidth={2.25} />
+                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                    Preferences
+                </h2>
+            </div>
+
+            <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111C2E]/90 px-5 py-1.5 shadow-sm">
+                <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+                {/* Theme */}
+                <div className="flex items-center justify-between gap-3 py-3">
+                    <span className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                        Theme
+                    </span>
+                    <div
+                        role="radiogroup"
+                        aria-label="Theme preference"
+                        className="inline-flex items-center rounded-lg border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0B1220] p-0.5 text-xs"
+                    >
+                        <label className="cursor-pointer">
+                            <input
+                                onChange={handleThemeChange}
+                                type="radio"
+                                name="profile-theme"
+                                value="dark"
+
+                                checked={selectedTheme === "dark"}
+                                className="sr-only peer"
+                            />
+                            <span className="block rounded-md px-2.5 py-1 text-[#64748B] dark:text-[#94A3B8] peer-checked:bg-[#34D399] peer-checked:text-[#0B1220] peer-checked:font-semibold transition-colors">
+                                Dark
+                            </span>
+                        </label>
+                        <label className="cursor-pointer">
+                            <input
+                                onChange={handleThemeChange}
+                                type="radio"
+                                name="profile-theme"
+                                value="light"
+                                checked={selectedTheme === "light"}
+                                className="sr-only peer"
+                            />
+                            <span className="block rounded-md px-2.5 py-1 text-[#64748B] dark:text-[#94A3B8] peer-checked:bg-[#34D399] peer-checked:text-[#0B1220] peer-checked:font-semibold transition-colors">
+                                Light
+                            </span>
+                        </label>
+                        <label className="cursor-pointer">
+                            <input
+                                onChange={handleThemeChange}
+                                type="radio"
+                                name="profile-theme"
+                                value="system"
+                                checked={selectedTheme === "system"}
+                                className="sr-only peer"
+                            />
+                            <span className="block rounded-md px-2.5 py-1 text-[#64748B] dark:text-[#94A3B8] peer-checked:bg-[#34D399] peer-checked:text-[#0B1220] peer-checked:font-semibold transition-colors">
+                                System
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                {/* Favorites First */}
+                <label className="flex items-center justify-between gap-3 py-3 cursor-pointer">
+                    <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                            Favorites First
+                        </p>
+                        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                            Pin favorites to top
+                        </p>
+                    </div>
+                    <div className="relative shrink-0">
+                        <input
+                            type="checkbox"
+                            name="favoritesFirst"
+                            checked={Boolean(settings?.isFavorite)}
+                            onChange={handleFavoriteChange}
+                            className="sr-only peer"
+                        />
+                        <div className="relative w-11 h-6 rounded-full bg-[#CBD5E1] dark:bg-[#334155] peer-checked:bg-[#10B981] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
+                    </div>
+                </label>
+
+                {/* Default Maps */}
+                <div className="flex items-center justify-between gap-3 py-3">
+                    <label
+                        htmlFor="profile-default-maps"
+                        className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                    >
+                        Default Maps
+                    </label>
+                    <select
+                        id="profile-default-maps"
+                        name="defaultMaps"
+                        defaultValue="Google Maps"
+                        className="select select-sm h-9 min-h-9 w-36 rounded-lg border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0B1220] text-xs text-[#0F172A] dark:text-[#F1F5F9] cursor-pointer focus:outline-none focus:border-[#10B981]"
+                    >
+                        <option value="Google Maps">Google Maps</option>
+                        <option value="Apple Maps">Apple Maps</option>
+                        <option value="Waze">Waze</option>
+                    </select>
+                </div>
+
+                {/* Notifications */}
+                {/* <label className="flex items-center justify-between gap-3 pt-3 cursor-pointer">
+                        <div className="min-w-0">
+                            <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                                Notifications
+                            </p>
+                            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                                Saved place alerts
+                            </p>
+                        </div>
+                        <div className="relative shrink-0">
+                            <input
+                                type="checkbox"
+                                name="notifications"
+                                defaultChecked
+                                className="sr-only peer"
+                            />
+                            <div className="relative w-11 h-6 rounded-full bg-[#CBD5E1] dark:bg-[#334155] peer-checked:bg-[#10B981] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
+                        </div>
+                    </label> */}
+                </div>
+            </div>
+        </section>
+    );
+};
+
+export default ProfilePreferences;

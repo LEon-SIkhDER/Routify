@@ -34,6 +34,8 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
                         <img
                             src={activeImage}
                             alt="Selected location"
+                            loading="lazy"
+                            decoding="async"
                             draggable={false}
                             className="w-full h-full object-contain select-none"
                         />
@@ -70,6 +72,8 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
                                     <img
                                         src={image}
                                         alt={`Location ${index + 1}`}
+                                        loading="lazy"
+                                        decoding="async"
                                         draggable={false}
                                         className="w-full h-full object-cover select-none"
                                     />
