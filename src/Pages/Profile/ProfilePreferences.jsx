@@ -4,12 +4,15 @@ import AuthContext from '../../Context/AuthContext';
 import axiosInstance from '../../utils/axiosInstance';
 import toast from 'react-hot-toast';
 
+const ALLOWED_PAGINATION_LIMITS = [20, 30, 50, 100];
+
 const ProfilePreferences = () => {
-    const { user, selectedTheme, setTheme, settings, setSettings } = useContext(AuthContext)
+    const { user, selectedTheme, setTheme, settings, setSettings, paginationLimit, setPaginationLimit } = useContext(AuthContext)
 
 
     const timerRef = useRef(null);
     const favoriteTimerRef = useRef(null);
+    const paginationTimerRef = useRef(null);
 
     const handleThemeChange = (e) => {
         const nextTheme = e.target.value
@@ -35,6 +38,26 @@ const ProfilePreferences = () => {
             } catch (error) {
                 setSettings((prev) => ({ ...prev, isFavorite: prevFavorite }));
                 toast.error(error?.response?.data?.message || error.message || "Failed to update preference");
+            }
+        }, 600);
+    };
+
+    const handlePaginationLimitChange = (e) => {
+        const nextLimit = Number(e.target.value);
+        if (!ALLOWED_PAGINATION_LIMITS.includes(nextLimit)) return;
+        const prevLimit = paginationLimit;
+        setPaginationLimit(nextLimit);
+        setSettings((prev) => ({ ...prev, paginationLimit: nextLimit }));
+
+        clearTimeout(paginationTimerRef.current);
+        paginationTimerRef.current = setTimeout(async () => {
+            if (!user?.email) return;
+            try {
+                await axiosInstance.patch(`/user/settings?email=${user.email}`, { paginationLimit: nextLimit });
+            } catch (error) {
+                setPaginationLimit(prevLimit);
+                setSettings((prev) => ({ ...prev, paginationLimit: prevLimit }));
+                toast.error(error?.response?.data?.message || error.message || "Failed to update pagination limit");
             }
         }, 600);
     };
@@ -144,6 +167,39 @@ const ProfilePreferences = () => {
                         <option value="Google Maps">Google Maps</option>
                         <option value="Apple Maps">Apple Maps</option>
                         <option value="Waze">Waze</option>
+                    </select>
+                </div>
+
+                {/* Pagination Limit */}
+                <div className="flex items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                        <label
+                            htmlFor="profile-pagination-limit"
+                            className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                        >
+                            Pagination Limit
+                        </label>
+                        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                            Higher limits may affect performance
+                        </p>
+                    </div>
+                    <select
+                        id="profile-pagination-limit"
+                        name="paginationLimit"
+                        value={paginationLimit}
+                        onChange={handlePaginationLimitChange}
+                        className={`select select-sm h-9 min-h-9 w-36 shrink-0 rounded-lg border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0B1220] text-xs cursor-pointer focus:outline-none focus:border-[#10B981] ${
+                            paginationLimit === 100
+                                ? "text-red-600 dark:text-red-400 font-semibold"
+                                : "text-[#0F172A] dark:text-[#F1F5F9]"
+                        }`}
+                    >
+                        <option value="20" className="text-[#0F172A] dark:text-[#F1F5F9] font-normal">20</option>
+                        <option value="30" className="text-[#0F172A] dark:text-[#F1F5F9] font-normal">30</option>
+                        <option value="50" className="text-[#0F172A] dark:text-[#F1F5F9] font-normal">50</option>
+                        <option value="100" className="text-red-600 dark:text-red-400 font-semibold">
+                            100
+                        </option>
                     </select>
                 </div>
 

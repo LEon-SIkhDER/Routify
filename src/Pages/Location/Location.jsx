@@ -67,10 +67,10 @@ const FloatingAddButton = ({ onClick }) => {
     );
 };
 
-const limit = 20
+
 
 const Location = () => {
-    const { user, userLoading, settings } = useContext(AuthContext)
+    const { user, userLoading, settings, paginationLimit: limit = 20 } = useContext(AuthContext)
 
     const [search, setSearch] = useState("")
     const [owner, setOwner] = useState("")
@@ -90,17 +90,27 @@ const Location = () => {
 
 
     const { data: locationData = {}, isLoading, refetch } = useQuery({
-        queryKey: ["locations", user?.email, search, owner, currentPage, favoriteFirst],
+        queryKey: ["locations", user?.email, search, owner, currentPage, favoriteFirst, limit],
         queryFn: async () => {
             const { data: result } = await axiosInstance.get(`/locations?email=${user.email}&locationName=${search || ""}&owner=${owner || ""}&skip=${skip}&limit=${limit}&favoriteFirst=${favoriteFirst}`)
             return result
         },
-        enabled: !!user || !userLoading
+        enabled: !!user?.email && !userLoading
     })
 
     const locations = locationData.result || [...Array(10)]
     // const locations = [...Array(10)]
     const totalPages = Math.ceil((locationData?.totalCount || 0) / limit);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [limit]);
+
+    useEffect(() => {
+        if (!isLoading && totalPages > 0 && currentPage > totalPages) {
+            setCurrentPage(totalPages);
+        }
+    }, [isLoading, totalPages, currentPage]);
 
     const handlePageChange = (page) => {
         if (page < 1 || page > totalPages || page === currentPage) return;
@@ -110,13 +120,22 @@ const Location = () => {
 
     console.log(locations)
     const timeOutId = useRef()
+    useEffect(() => () => clearTimeout(timeOutId.current), []);
+
     const handleSearch = (e) => {
+        const value = e.target.value;
         clearTimeout(timeOutId.current)
         timeOutId.current = setTimeout(() => {
-            setSearch(e.target.value)
+            setSearch(value)
             setCurrentPage(1)
         }, 300);
     }
+
+    const handleClearSearch = () => {
+        clearTimeout(timeOutId.current);
+        setSearch("");
+        setCurrentPage(1);
+    };
 
     const addModalRef = useRef()
     // * filter related code
@@ -163,7 +182,7 @@ const Location = () => {
 
             {/* Search & owner filter */}
             <div className="flex items-end gap-2">
-                <LocationSearch setSearch={setSearch} handleSearch={handleSearch} search={search}></LocationSearch>
+                <LocationSearch handleSearch={handleSearch} onClear={handleClearSearch} search={search}></LocationSearch>
                 {
                     !ownersLoading && owners.length > 0 &&
                     <LocationFilter modalRef={filterModalRef} setCurrentPage={setCurrentPage} setOwner={setOwner} owners={owners} setFavoriteFirst={setFavoriteFirst} favoriteFirst={favoriteFirst} owner={owner}></LocationFilter>
@@ -174,8 +193,8 @@ const Location = () => {
                 {
                     locations.length > 0 &&
                     <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-                        {locations.map(location => (
-                            <LocationCard key={location?._id || location} location={location} loading={isLoading} />
+                        {locations.map((location, index) => (
+                            <LocationCard key={location?._id || index} location={location} loading={isLoading} />
                         ))}
                     </div>
                 }

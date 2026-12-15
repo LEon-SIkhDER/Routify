@@ -1,7 +1,8 @@
 import { Search, X } from 'lucide-react';
-import React from 'react';
+import React, { useRef } from 'react';
 
-const LocationSearch = ({ setSearch, handleSearch, search }) => {
+const LocationSearch = ({ handleSearch, onClear, search }) => {
+    const inputRef = useRef(null);
     return (
 
         <div className={`relative w-full  mt-5`}>
@@ -11,6 +12,7 @@ const LocationSearch = ({ setSearch, handleSearch, search }) => {
             />
 
             <input
+                ref={inputRef}
                 onChange={handleSearch}
                 type="text"
                 placeholder="search"
@@ -20,7 +22,13 @@ const LocationSearch = ({ setSearch, handleSearch, search }) => {
             {search && (
                 <button
                     type="button"
-                    onClick={() => setSearch()}
+                    onClick={() => {
+                        if (inputRef.current) {
+                            inputRef.current.value = "";
+                            inputRef.current.focus();
+                        }
+                        onClear();
+                    }}
                     aria-label="Clear search"
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] dark:text-[#94A3B8] cursor-pointer"
                 >

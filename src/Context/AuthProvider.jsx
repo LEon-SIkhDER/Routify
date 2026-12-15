@@ -4,6 +4,8 @@ import { auth } from '../../firebase.init';
 import { onAuthStateChanged } from 'firebase/auth';
 import axiosInstance from '../utils/axiosInstance';
 
+const ALLOWED_PAGINATION_LIMITS = [20, 30, 50, 100];
+
 const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null)
     const [userLoading, setUserLoading] = useState(true)
@@ -13,6 +15,14 @@ const AuthProvider = ({ children }) => {
     );
 
     const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
+    const [paginationLimit, setPaginationLimit] = useState(() => {
+        try {
+            const saved = Number(localStorage.getItem("paginationLimit"));
+            return ALLOWED_PAGINATION_LIMITS.includes(saved) ? saved : 20;
+        } catch {
+            return 20;
+        }
+    });
     const [settings, setSettings] = useState(() => {
         try {
             const saved = JSON.parse(localStorage.getItem("settings") || "{}");
@@ -36,6 +46,14 @@ const AuthProvider = ({ children }) => {
     }, [theme]);
 
     useEffect(() => {
+        try {
+            localStorage.setItem("paginationLimit", String(paginationLimit));
+        } catch {
+            // ignore storage errors
+        }
+    }, [paginationLimit]);
+
+    useEffect(() => {
         if (!user?.email) return;
         try {
             localStorage.setItem("settings", JSON.stringify(settings));
@@ -57,8 +75,10 @@ const AuthProvider = ({ children }) => {
         if (userLoading) return;
         if (!user?.email) {
             setSettings({});
+            setPaginationLimit(20);
             try {
                 localStorage.removeItem("settings");
+                localStorage.removeItem("paginationLimit");
             } catch {
                 // ignore storage errors
             }
@@ -73,6 +93,9 @@ const AuthProvider = ({ children }) => {
                 setSettings(data);
                 if (["dark", "light", "system"].includes(data.theme)) {
                     setTheme(data.theme);
+                }
+                if (ALLOWED_PAGINATION_LIMITS.includes(Number(data.paginationLimit))) {
+                    setPaginationLimit(Number(data.paginationLimit));
                 }
             } catch (error) {
                 console.error("Failed to fetch user settings:", error.message);
@@ -94,7 +117,9 @@ const AuthProvider = ({ children }) => {
         selectedTheme: theme,
         setTheme,
         settings,
-        setSettings
+        setSettings,
+        paginationLimit,
+        setPaginationLimit
     }
     return (
         <AuthContext value={value} >
