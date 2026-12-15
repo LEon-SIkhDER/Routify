@@ -1,14 +1,24 @@
-import { MapPin, ExternalLink, UserRound, Heart } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ExternalLink, Heart, Images, Navigation, UserRound } from 'lucide-react';
+import { memo, useContext, useEffect, useRef, useState } from 'react';
 import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
-import noImage from "/noImage.jpg"
+import noImageLight from "/noImageLight.png"
+import noImageDark from "/noImageDark.png"
 import Skeleton from 'react-loading-skeleton';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../utils/axiosInstance';
 import { useQueryClient } from '@tanstack/react-query';
+import AuthContext from '../../Context/AuthContext';
+
+const getCardImageUrl = (url, fallback) => {
+    if (!url) return fallback;
+    if (!url.includes("/image/upload/") || url.includes("/image/upload/f_auto")) return url;
+    return url.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_600,c_limit/");
+};
 
 const LocationCard = ({ location, loading }) => {
+    const { theme } = useContext(AuthContext);
+    const fallbackImage = theme === "dark" ? noImageDark : noImageLight;
     const queryClient = useQueryClient();
     // * modal related code
     const modalRef = useRef()
@@ -88,12 +98,12 @@ const LocationCard = ({ location, loading }) => {
             onPointerCancel={handleTouchEnd}
             onContextMenu={(e) => e.preventDefault()}
             onDragStart={(e) => e.preventDefault()}
-            className="group active:scale-[0.99] flex flex-col h-full overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] shadow-sm hover:shadow-md transition-all duration-300">
+            className="group active:scale-[0.99] flex flex-col h-full overflow-hidden rounded-2xl border border-[#E2E8F0]/90 dark:border-[#1E293B] hover:border-[#A7F3D0] dark:hover:border-[#065F46] bg-white dark:bg-[#111C2E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_2px_10px_-4px_rgba(0,0,0,0.45)] dark:hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.7)] transition-[transform,box-shadow,border-color] duration-200 [content-visibility:auto] [contain-intrinsic-size:auto_280px]">
 
             {/* First Image Only */}
             <div
                 onClick={handleOpenImageModal}
-                className="select-none relative aspect-4/3 overflow-hidden bg-[#F1F5F9] dark:bg-[#0B1220] ">
+                className="select-none relative aspect-4/3 overflow-hidden bg-[#F1F5F9] dark:bg-[#0B1220] cursor-pointer">
                 {
                     loading ?
                         <Skeleton
@@ -101,17 +111,22 @@ const LocationCard = ({ location, loading }) => {
                             borderRadius={0}
                             containerClassName="absolute inset-0 block leading-none"
                         /> :
-
-                        <img
-                            src={location.images?.[0]?.image || noImage}
-                            alt={location.locationName}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
+                        <>
+                            <img
+                                src={getCardImageUrl(location.images?.[0]?.image, fallbackImage)}
+                                alt={location.locationName}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                            />
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/25 via-transparent to-black/25"
+                            />
+                        </>
                 }
                 {location?.owner && !loading && (
-                    <span className="absolute left-2 top-2 inline-flex max-w-3/4 items-center gap-1.5 rounded-full bg-white py-0.5 pl-0.5 pr-2.5 text-[11px] font-semibold text-[#0F172A] shadow-sm backdrop-blur-sm">
+                    <span className="absolute left-2 top-2 inline-flex max-w-[calc(100%-3.25rem)] items-center gap-1.5 rounded-full border border-black/5 dark:border-white/10 bg-white/95 dark:bg-[#0B1220]/90 py-0.5 pl-0.5 pr-2.5 text-[11px] font-semibold text-[#0F172A] dark:text-[#F1F5F9] shadow-sm">
                         <span className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-linear-to-b from-[#10B981] to-[#047857] text-white">
                             <UserRound size={11} strokeWidth={2.5} />
                         </span>
@@ -121,25 +136,35 @@ const LocationCard = ({ location, loading }) => {
                 {
                     !loading &&
                     <span onClick={(e) => handleFavorite(e, location._id)} className='absolute top-0 right-0 p-2'>
-                        <Heart size={20} className={`${favorite ? "fill-red-500 text-red-500" : "text-white"}`} />
+                        <Heart size={20} className={`${favorite ? "fill-red-500 text-red-500" : "text-white fill-black/15"}`} />
                     </span>
 
                 }
+                {!loading && location?.images?.length > 1 && (
+                    <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+                        <Images size={10} strokeWidth={2.25} />
+                        {location.images.length}
+                    </span>
+                )}
             </div>
 
             {/* Card Content */}
-            <div className="p-2 sm:p-4 space-y-1 ">
+            <div className="p-2.5 sm:p-3.5 space-y-1">
 
-                <h3 className="text-sm sm:text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1">
+                <h3 className="text-[13px] sm:text-[15px] font-semibold tracking-tight leading-snug text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1">
                     {location?.locationName || <Skeleton width={100}></Skeleton>}
                 </h3>
 
                 {
                     loading ?
-                        <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 flex-1">
+                        <p className="mt-1 text-[11px] sm:text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8] line-clamp-2">
                             <Skeleton ></Skeleton>
                         </p> :
-                        <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#CBD5E1] line-clamp-2 flex-1">
+                        <p className={`mt-1 text-[11px] sm:text-xs leading-relaxed line-clamp-2 ${
+                            location.description
+                                ? "text-[#64748B] dark:text-[#94A3B8]"
+                                : "italic text-[#94A3B8] dark:text-[#64748B]"
+                        }`}>
                             {location.description || "No description available."}
                         </p>
                 }
@@ -147,32 +172,32 @@ const LocationCard = ({ location, loading }) => {
             </div>
             <div className='flex-1'></div>
 
-            <div className='grid grid-cols-2 gap-1 px-2 pb-2'>
+            <div className='grid grid-cols-2 gap-1.5 px-2.5 pb-2.5 sm:px-3.5 sm:pb-3.5'>
                 {
                     loading ? <>
-                        <Skeleton height={32}></Skeleton>
-                        <Skeleton height={32}></Skeleton>
+                        <Skeleton height={32} borderRadius={12}></Skeleton>
+                        <Skeleton height={32} borderRadius={12}></Skeleton>
                     </> : <>
                         <a
                             href={location.mapUrl}
                             target="_blank"
                             rel="noopener noreferrer" // ? why
-                            className="flex items-center justify-center gap-1.5  rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            className="inline-flex h-8 sm:h-9 items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-[#263449] bg-[#F8FAFC] hover:bg-[#F1F5F9] dark:bg-[#0B1220]/80 dark:hover:bg-[#1E293B] px-2 text-xs font-semibold whitespace-nowrap text-[#0F172A] dark:text-[#E2E8F0] transition-colors active:scale-[0.98]"
                         >
-                            {/* <MapPin size={14} /> */}
                             View
-                            <ExternalLink size={12} />
+                            <ExternalLink size={12} className="shrink-0 text-[#64748B] dark:text-[#94A3B8]" />
                         </a>
 
                         <a
                             href={location.destinationUrl}
                             target="_blank"
                             rel="noopener noreferrer" // ? why
-                            className="flex items-center justify-center gap-1.5  rounded-lg bg-[#047857] hover:bg-[#065F46] dark:bg-[#34D399] dark:hover:bg-[#6EE7B7] btn btn-sm font-semibold text-white dark:text-[#0B1220] transition-colors"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            className="inline-flex h-8 sm:h-9 items-center justify-center gap-1 rounded-xl bg-linear-to-b from-[#10B981] to-[#047857] hover:from-[#059669] hover:to-[#065F46] dark:from-[#34D399] dark:to-[#10B981] dark:hover:from-[#6EE7B7] dark:hover:to-[#34D399] px-2 text-xs font-semibold whitespace-nowrap text-white dark:text-[#0B1220] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_-4px_rgba(16,185,129,0.45)] transition-colors active:scale-[0.98]"
                         >
-                            <MapPin size={14} />
+                            <Navigation size={12} className="shrink-0" strokeWidth={2.25} />
                             Route
-                            {/* <ExternalLink size={12} /> */}
                         </a>
                     </>
                 }
@@ -190,7 +215,7 @@ const LocationCard = ({ location, loading }) => {
 };
 
 
-export default LocationCard;
+export default memo(LocationCard);
 
 // import { ExternalLink, Navigation } from 'lucide-react';
 
@@ -256,4 +281,4 @@ export default LocationCard;
 //     );
 // };
 
-// export default LocationCard;
+// export default memo(LocationCard);

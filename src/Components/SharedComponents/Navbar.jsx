@@ -20,7 +20,7 @@ const Navbar = () => {
             className="fixed bottom-0 inset-x-0 z-50 pointer-events-none px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
             <LayoutGroup id="bottom-navbar">
-                <div className="pointer-events-auto relative mx-auto flex w-full max-w-sm items-center gap-1 rounded-full border border-[#E2E8F0]/90 dark:border-[#334155]/80 bg-white/85 dark:bg-[#111C2E]/88 backdrop-blur-xl p-1.5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16),0_2px_6px_rgba(15,23,42,0.06)] dark:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]">
+                <div className="pointer-events-auto relative mx-auto flex w-full max-w-full items-center gap-1 rounded-full border border-[#E2E8F0]/90 dark:border-[#334155]/80 bg-white/85 dark:bg-[#111C2E]/88 backdrop-blur-xl p-1.5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.16),0_2px_6px_rgba(15,23,42,0.06)] dark:shadow-[0_14px_36px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)]">
                     {NAV_ITEMS.map(({ to, end, label, icon, isProfile }) => {
                         const Icon = icon;
                         return (
