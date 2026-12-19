@@ -13,6 +13,10 @@
     --toast-icon-bg: #ffffff;
     --toast-success: #047857;
     --toast-error: #dc2626;
+    --dialog-bg: #ffffff;
+    --dialog-text: #0f172a;
+    --dialog-confirm: #047857;
+    --dialog-confirm-text: #ffffff;
 }
 
 .dark {
@@ -24,6 +28,15 @@
     --toast-icon-bg: #111c2e;
     --toast-success: #34d399;
     --toast-error: #f87171;
+    --dialog-bg: #111c2e;
+    --dialog-text: #f1f5f9;
+    --dialog-confirm: #34d399;
+    --dialog-confirm-text: #0b1220;
+}
+
+.swal2-popup .routify-swal-confirm {
+    color: var(--dialog-confirm-text) !important;
+    font-weight: 600;
 }
 
 .dark .routify-leaflet-map .leaflet-tile-pane {
