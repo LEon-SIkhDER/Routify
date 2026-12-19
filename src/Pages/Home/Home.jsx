@@ -10,10 +10,10 @@ import {
     Plus,
     RefreshCw,
     Users,
-    X,
 } from "lucide-react";
 import { Link } from "react-router";
 import Skeleton from "react-loading-skeleton";
+import toast from "react-hot-toast";
 import "leaflet/dist/leaflet.css";
 
 import AuthContext from "../../Context/AuthContext";
@@ -178,10 +178,12 @@ const StatCard = ({ icon, label, value, loading, iconBg, accent, to }) => {
 const Home = () => {
     const { user, userLoading } = useContext(AuthContext);
     const addModalRef = useRef(null);
-    const favoriteNoticeModalRef = useRef(null);
 
     const handleFavoriteBlocked = useCallback(() => {
-        favoriteNoticeModalRef.current?.showModal();
+        toast("Open the Places page to manage your favorites.", {
+            id: "home-favorite-notice",
+            icon: <Heart size={16} className="shrink-0 fill-[#E11D48] text-[#E11D48]" aria-hidden="true" />,
+        });
     }, []);
 
     const coordsCacheKey = user?.email ? `routify_home_coords_${user.email}` : null;
@@ -544,70 +546,6 @@ const Home = () => {
                     </div>
                 )}
             </section>
-
-            {/* Notice modal when clicking favorite heart on Home */}
-            <dialog
-                ref={favoriteNoticeModalRef}
-                aria-labelledby="favorite-notice-title"
-                aria-describedby="favorite-notice-desc"
-                className="modal modal-bottom sm:modal-middle"
-            >
-                <div className="modal-box w-full max-w-sm rounded-t-2xl border border-[#E2E8F0] bg-white p-5 shadow-xl dark:border-[#334155] dark:bg-[#111C2E] sm:rounded-2xl sm:p-6">
-                    <form method="dialog">
-                        <button
-                            aria-label="Close modal"
-                            className="btn btn-sm btn-circle btn-ghost absolute right-3 top-3 h-9 w-9 text-[#475569] hover:bg-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
-                        >
-                            <X aria-hidden="true" size={16} />
-                        </button>
-                    </form>
-
-                    <div className="flex items-start gap-3 pr-8">
-                        <span
-                            aria-hidden="true"
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#E11D48] dark:border-[#9F1239]/50 dark:bg-[#881337]/25 dark:text-[#FB7185]"
-                        >
-                            <Heart size={18} className="fill-current" />
-                        </span>
-                        <div>
-                            <h3
-                                id="favorite-notice-title"
-                                className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
-                            >
-                                Can&apos;t remove favorite here
-                            </h3>
-                            <p
-                                id="favorite-notice-desc"
-                                className="mt-1 text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]"
-                            >
-                                Favorites can&apos;t be removed from Home. Open the Places page to manage your favorites.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="mt-5 grid grid-cols-2 gap-2.5">
-                        <form method="dialog">
-                            <button
-                                type="submit"
-                                className="h-11 min-h-[44px] w-full cursor-pointer rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold text-[#0F172A] transition-[transform,colors] duration-150 hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] active:scale-[0.98] motion-reduce:transition-none dark:border-[#334155] dark:bg-[#0B1220] dark:text-[#F1F5F9] dark:hover:bg-[#1E293B]"
-                            >
-                                Close
-                            </button>
-                        </form>
-                        <Link
-                            to="/location"
-                            onClick={() => favoriteNoticeModalRef.current?.close()}
-                            className="inline-flex h-11 min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#047857] text-xs font-semibold text-white transition-[transform,colors] duration-150 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] active:scale-[0.98] motion-reduce:transition-none dark:bg-[#34D399] dark:text-[#0B1220] dark:hover:bg-[#6EE7B7]"
-                        >
-                            <span>Go to Places</span>
-                            <ArrowUpRight aria-hidden="true" size={14} />
-                        </Link>
-                    </div>
-                </div>
-                <form method="dialog" className="modal-backdrop bg-[#0B1220]/40 backdrop-blur-[2px]">
-                    <button>close</button>
-                </form>
-            </dialog>
         </main>
     );
 };

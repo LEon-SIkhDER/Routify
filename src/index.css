@@ -7,11 +7,23 @@
 :root {
     --skeleton-base: #e2e8f0;
     --skeleton-highlight: #f1f5f9;
+    --toast-bg: #ffffff;
+    --toast-text: #0f172a;
+    --toast-border: #e2e8f0;
+    --toast-icon-bg: #ffffff;
+    --toast-success: #047857;
+    --toast-error: #dc2626;
 }
 
 .dark {
     --skeleton-base: #1e293b;
     --skeleton-highlight: #334155;
+    --toast-bg: #111c2e;
+    --toast-text: #f1f5f9;
+    --toast-border: #334155;
+    --toast-icon-bg: #111c2e;
+    --toast-success: #34d399;
+    --toast-error: #f87171;
 }
 
 .dark .routify-leaflet-map .leaflet-tile-pane {

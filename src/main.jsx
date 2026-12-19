@@ -26,7 +26,42 @@ if ("serviceWorker" in navigator) {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Toaster></Toaster>
+    <Toaster
+      gutter={10}
+      toastOptions={{
+        duration: 4000,
+        style: {
+          background: 'var(--toast-bg)',
+          color: 'var(--toast-text)',
+          border: '1px solid var(--toast-border)',
+          borderRadius: '14px',
+          padding: '12px 16px',
+          boxShadow: '0 12px 32px rgba(15, 23, 42, 0.12)',
+          fontFamily: 'inherit',
+          fontSize: '14px',
+          fontWeight: 500,
+          maxWidth: 'calc(100vw - 32px)',
+        },
+        success: {
+          iconTheme: {
+            primary: 'var(--toast-success)',
+            secondary: 'var(--toast-icon-bg)',
+          },
+        },
+        error: {
+          iconTheme: {
+            primary: 'var(--toast-error)',
+            secondary: 'var(--toast-icon-bg)',
+          },
+        },
+        loading: {
+          iconTheme: {
+            primary: 'var(--toast-success)',
+            secondary: 'var(--toast-icon-bg)',
+          },
+        },
+      }}
+    />
     <AuthProvider>
       <SplashScreen />
       <QueryClientProvider client={queryClient}>
