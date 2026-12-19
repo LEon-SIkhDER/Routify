@@ -2,22 +2,23 @@ import { signOut } from "firebase/auth";
 import { ChevronRight, Download, KeyRound, LogOut, Shield } from "lucide-react";
 import Swal from "sweetalert2";
 import { auth } from "../../../firebase.init";
+import showSwal from "../../utils/showSwal";
 
 const ProfileAccount = () => {
     const handleLogout = async () => {
-        Swal.fire({
+        showSwal({
             title: "Log out of Routify?",
             text: "You'll need to sign in again to access your saved places.",
             icon: "question",
             showCancelButton: true,
-            confirmButtonColor: "var(--dialog-confirm)",
-            background: "var(--dialog-bg)",
-            color: "var(--dialog-text)",
-            customClass: { confirmButton: "routify-swal-confirm" },
-            cancelButtonColor: "#64748B",
+            // confirmButtonColor: "var(--dialog-confirm)",
+            // background: "var(--dialog-bg)",
+            // color: "var(--dialog-text)",
+            // customClass: { confirmButton: "routify-swal-confirm" },
+            // cancelButtonColor: "#64748B",
             confirmButtonText: "Yes, log out",
             cancelButtonText: "Cancel",
-            reverseButtons: true,
+            // reverseButtons: true,
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {

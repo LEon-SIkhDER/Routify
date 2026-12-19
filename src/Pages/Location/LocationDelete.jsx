@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import axiosInstance from '../../utils/axiosInstance';
 import { useQueryClient } from '@tanstack/react-query';
 import Swal from 'sweetalert2';
+import showSwal from '../../utils/showSwal';
 
 const LocationDelete = ({ id, modalRef }) => {
     const queryClient = useQueryClient()
@@ -10,19 +11,19 @@ const LocationDelete = ({ id, modalRef }) => {
     const deleteLocation = () => {
         modalRef.current.close()
 
-        Swal.fire({
+        showSwal({
             title: "Are you sure?",
             text: "You won't be able to revert this!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "var(--dialog-confirm)",
-            background: "var(--dialog-bg)",
-            color: "var(--dialog-text)",
-            customClass: { confirmButton: "routify-swal-confirm" },
-            cancelButtonColor: "#64748B",
+            // confirmButtonColor: "var(--dialog-confirm)",
+            // background: "var(--dialog-bg)",
+            // color: "var(--dialog-text)",
+            // customClass: { confirmButton: "routify-swal-confirm" },
+            // cancelButtonColor: "#64748B",
             confirmButtonText: "Yes, delete it!",
             cancelButtonText: "Cancel",
-            reverseButtons: true,
+            // reverseButtons: true,
         }).then(async (result) => {
             if (result.isConfirmed) {
                 const toastId = toast.loading('Deleting')
