@@ -21,7 +21,7 @@ const FloatingAddButton = ({ onClick }) => {
         const handleScroll = () => {
             const currentScrollY = window.scrollY;
 
-            if (currentScrollY < 80) {
+            if (currentScrollY < 100) {
                 setShowAddButton(false);
                 lastScrollY = currentScrollY;
                 return;
@@ -89,16 +89,17 @@ const Location = () => {
     console.log(owners)
 
 
-    const { data: locationData = {}, isLoading, refetch } = useQuery({
+    const { data: locationData = {}, isLoading, isError, refetch } = useQuery({
         queryKey: ["locations", user?.email, search, owner, currentPage, favoriteFirst, limit],
         queryFn: async () => {
             const { data: result } = await axiosInstance.get(`/locations?email=${user.email}&locationName=${search || ""}&owner=${owner || ""}&skip=${skip}&limit=${limit}&favoriteFirst=${favoriteFirst}`)
             return result
         },
-        enabled: !!user?.email && !userLoading
+        enabled: !!user?.email && !userLoading,
+        retry: 1,
     })
 
-    const locations = locationData.result || [...Array(10)]
+    const locations = isLoading ? [...Array(10)] : (locationData.result || [])
     // const locations = [...Array(10)]
     const totalPages = Math.ceil((locationData?.totalCount || 0) / limit);
 
@@ -242,11 +243,11 @@ const Location = () => {
                 )}
             </div>
             {
-                locations.length === 0 && (search || owner) &&
+                !isError && locations.length === 0 && (search || owner) &&
                 <NoResultFound></NoResultFound>
             }
             {
-                locations.length === 0 && (!search && !owner) &&
+                !isError && locations.length === 0 && (!search && !owner) &&
                 <NoDataAdded onAdd={() => addModalRef.current?.showModal()}></NoDataAdded>
             }
 

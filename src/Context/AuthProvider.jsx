@@ -6,6 +6,24 @@ import axiosInstance from '../utils/axiosInstance';
 
 const ALLOWED_PAGINATION_LIMITS = [20, 30, 50, 100];
 
+const normalizeSettings = (raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const inner =
+        raw.settings && typeof raw.settings === "object" && !Array.isArray(raw.settings)
+            ? raw.settings
+            : raw;
+    const resolvedFavorite =
+        typeof inner.isFavorite === "boolean"
+            ? inner.isFavorite
+            : typeof inner.favoriteFirst === "boolean"
+                ? inner.favoriteFirst
+                : undefined;
+
+    return resolvedFavorite === undefined
+        ? inner
+        : { ...inner, isFavorite: resolvedFavorite };
+};
+
 const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null)
     const [userLoading, setUserLoading] = useState(true)
@@ -26,7 +44,7 @@ const AuthProvider = ({ children }) => {
     const [settings, setSettings] = useState(() => {
         try {
             const saved = JSON.parse(localStorage.getItem("settings") || "{}");
-            return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+            return normalizeSettings(saved);
         } catch {
             return {};
         }
@@ -90,12 +108,13 @@ const AuthProvider = ({ children }) => {
             try {
                 const { data } = await axiosInstance.get(`/user/settings?email=${user.email}`);
                 if (!active || !data) return;
-                setSettings(data);
-                if (["dark", "light", "system"].includes(data.theme)) {
-                    setTheme(data.theme);
+                const userSettings = normalizeSettings(data);
+                setSettings(userSettings);
+                if (["dark", "light", "system"].includes(userSettings.theme)) {
+                    setTheme(userSettings.theme);
                 }
-                if (ALLOWED_PAGINATION_LIMITS.includes(Number(data.paginationLimit))) {
-                    setPaginationLimit(Number(data.paginationLimit));
+                if (ALLOWED_PAGINATION_LIMITS.includes(Number(userSettings.paginationLimit))) {
+                    setPaginationLimit(Number(userSettings.paginationLimit));
                 }
             } catch (error) {
                 console.error("Failed to fetch user settings:", error.message);

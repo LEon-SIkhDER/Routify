@@ -16,7 +16,7 @@ const getCardImageUrl = (url, fallback) => {
     return url.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_600,c_limit/");
 };
 
-const LocationCard = ({ location, loading }) => {
+const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
     const { theme } = useContext(AuthContext);
     const fallbackImage = theme === "dark" ? noImageDark : noImageLight;
     const queryClient = useQueryClient();
@@ -41,6 +41,10 @@ const LocationCard = ({ location, loading }) => {
             imageModalRef.current.showModal();
         }
     }, [showImageModal]);
+
+    useEffect(() => {
+        setFavorite(Boolean(location?.isFavorite));
+    }, [location?.isFavorite]);
 
     useEffect(() => {
         return () => clearTimeout(timerRef.current);
@@ -74,6 +78,10 @@ const LocationCard = ({ location, loading }) => {
 
     const handleFavorite = async (e, id) => {
         e.stopPropagation()
+        if (onFavoriteBlocked) {
+            onFavoriteBlocked(location);
+            return;
+        }
         const prevFavorite = favorite
         try {
             setFavorite((prev) => !prev)
@@ -83,6 +91,7 @@ const LocationCard = ({ location, loading }) => {
                 throw new Error("Failed to add favorite")
             }
             queryClient.invalidateQueries({ queryKey: ["profile-info"] });
+            queryClient.invalidateQueries({ queryKey: ["locations", "top-favorites"] });
         } catch (error) {
             setFavorite(prevFavorite)
             toast.error(error.message || "Something went wrong")

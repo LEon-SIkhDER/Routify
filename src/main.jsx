@@ -11,12 +11,12 @@ import "react-loading-skeleton/dist/skeleton.css";
 import SplashScreen from './Components/SplashScreen/SplashScreen.jsx';
 
 const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 2, 
+    defaultOptions: {
+        queries: {
+            staleTime: 1000 * 5, // 10 seconds
+        },
     },
-  },
-})
+});
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -30,7 +30,7 @@ createRoot(document.getElementById('root')).render(
     <AuthProvider>
       <SplashScreen />
       <QueryClientProvider client={queryClient}>
-        <SkeletonTheme baseColor="#1E293B" highlightColor="#334155">
+        <SkeletonTheme baseColor="var(--skeleton-base)" highlightColor="var(--skeleton-highlight)">
           <RouterProvider router={router} />
         </SkeletonTheme>
       </QueryClientProvider>

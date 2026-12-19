@@ -4,6 +4,20 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+    --skeleton-base: #e2e8f0;
+    --skeleton-highlight: #f1f5f9;
+}
+
+.dark {
+    --skeleton-base: #1e293b;
+    --skeleton-highlight: #334155;
+}
+
+.dark .routify-leaflet-map .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+}
+
 /* .active,
 .active:hover {
     background-color: #ecfdf5;

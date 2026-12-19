@@ -1,8 +1,31 @@
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
 const axiosInstance = axios.create({
-    baseURL: import.meta.env.VITE_BASE_API
-})
+    baseURL: import.meta.env.VITE_BASE_API,
+    timeout: 10000,
+});
+
+axiosInstance.interceptors.response.use(
+    (res) => {
+        toast.dismiss("server-down");
+        return res;
+    },
+    (error) => {
+        if (axios.isCancel(error)) {
+            return Promise.reject(error);
+        }
+        if (!error.response || error.response.status >= 500) {
+            const message =
+                typeof navigator !== "undefined" && !navigator.onLine
+                    ? "No internet connection. Please check your network."
+                    : "Server is not responding. Please try again later.";
+            error.message = message;
+            
+        }
+        return Promise.reject(error);
+    }
+);
 
 
 // const useAxiosSecure = () => {
