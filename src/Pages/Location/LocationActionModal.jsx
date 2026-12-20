@@ -1,8 +1,15 @@
 import { Pencil, Trash2, X } from "lucide-react";
+import { format, isValid } from "date-fns";
 import LocationDelete from "./LocationDelete";
 import EditLocation from "./EditLocation";
 import noImage from "/noImage.jpg"
 
+const formatDate = (value) => {
+    if (!value) return "—";
+
+    const date = new Date(value);
+    return isValid(date) ? format(date, "MMM d, yyyy") : "—";
+};
 
 const LocationActionModal = ({ modalRef, location }) => {
     if (!location) return null;
@@ -31,7 +38,7 @@ const LocationActionModal = ({ modalRef, location }) => {
                         className="w-12 h-12 rounded-xl object-cover border border-[#E2E8F0] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#0B1220] shrink-0"
                     />
                     <div className="min-w-0">
-                        <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                        <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] break-words">
                             {location.locationName}
                         </h3>
                         <p className="text-xs text-[#64748B] dark:text-[#CBD5E1]">
@@ -45,10 +52,27 @@ const LocationActionModal = ({ modalRef, location }) => {
                         {location.description}
                     </p>
                 )}
+                <div className="mt-3 grid grid-cols-2 gap-2  ">
+                    <div className="min-w-0">
+                        <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Created at</p>
+                        <p className="mt-0.5 break-words text-[12px] text-[#0F172A] dark:text-[#F1F5F9]">
+                            {formatDate(location.createdAt)}
+                        </p>
+                    </div>
+                    <div className="flex justify-end">
+                        <div className="min-w-0 ">
+                            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Updated at</p>
+                            <p className="mt-0.5 break-words text-[12px] text-[#0F172A] dark:text-[#F1F5F9]">
+                                {formatDate(location.updatedAt)}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
 
                 {/* Action Buttons */}
                 <div className="mt-5 grid grid-cols-2 gap-2.5">
-                    <EditLocation location={location} actionModalRef={modalRef}  />
+                    <EditLocation location={location} actionModalRef={modalRef} />
                     <LocationDelete id={location._id} modalRef={modalRef}></LocationDelete>
                 </div>
             </div>

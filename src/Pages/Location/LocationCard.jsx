@@ -107,7 +107,7 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
             onPointerCancel={handleTouchEnd}
             onContextMenu={(e) => e.preventDefault()}
             onDragStart={(e) => e.preventDefault()}
-            className="group active:scale-[0.99] flex flex-col h-full overflow-hidden rounded-2xl border border-[#E2E8F0]/90 dark:border-[#1E293B] hover:border-[#A7F3D0] dark:hover:border-[#065F46] bg-white dark:bg-[#111C2E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_2px_10px_-4px_rgba(0,0,0,0.45)] dark:hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.7)] transition-[transform,box-shadow,border-color] duration-200 [content-visibility:auto] [contain-intrinsic-size:auto_280px]">
+            className="group active:scale-[0.99]  flex flex-col h-full overflow-hidden rounded-2xl border border-[#E2E8F0]/90 dark:border-[#1E293B] hover:border-[#A7F3D0] dark:hover:border-[#065F46] bg-white dark:bg-[#111C2E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_2px_10px_-4px_rgba(0,0,0,0.45)] dark:hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.7)] transition-[transform,box-shadow,border-color] duration-200 [content-visibility:auto] [contain-intrinsic-size:auto_280px]">
 
             {/* First Image Only */}
             <div
