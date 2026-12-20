@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import L from "leaflet";
 import {
@@ -7,8 +7,10 @@ import {
     Heart,
     Map as MapIcon,
     MapPin,
+    Minus,
     Plus,
     RefreshCw,
+    RotateCcw,
     Users,
 } from "lucide-react";
 import { Link } from "react-router";
@@ -85,6 +87,7 @@ const LeafletMap = ({ locations }) => {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
     const markersLayerRef = useRef(null);
+    const [zoomLimits, setZoomLimits] = useState({ canZoomIn: true, canZoomOut: true });
 
     useEffect(() => {
         if (!containerRef.current) return;
@@ -94,6 +97,7 @@ const LeafletMap = ({ locations }) => {
             zoom: 13,
             zoomSnap: 0,
             scrollWheelZoom: true,
+            zoomControl: false,
         });
         map.attributionControl.setPrefix(false);
 
@@ -104,10 +108,24 @@ const LeafletMap = ({ locations }) => {
 
         const markersLayer = L.layerGroup().addTo(map);
 
+        const syncZoomLimits = () => {
+            const zoom = map.getZoom();
+            const minZoom = map.getMinZoom();
+            const maxZoom = map.getMaxZoom();
+            setZoomLimits({
+                canZoomIn: zoom < maxZoom,
+                canZoomOut: zoom > minZoom,
+            });
+        };
+
+        map.on("zoomend", syncZoomLimits);
+        syncZoomLimits();
+
         mapRef.current = map;
         markersLayerRef.current = markersLayer;
 
         return () => {
+            map.off("zoomend", syncZoomLimits);
             map.remove();
             mapRef.current = null;
             markersLayerRef.current = null;
@@ -133,13 +151,68 @@ const LeafletMap = ({ locations }) => {
         }
     }, [locations]);
 
+    const handleResetZoom = useCallback(() => {
+        const map = mapRef.current;
+        if (!map) return;
+        if (locations.length > 0) {
+            const bounds = L.latLngBounds(locations.map(({ lat, lng }) => [lat, lng]));
+            map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15, animate: true });
+        } else {
+            map.setView([23.8103, 90.4125], 13, { animate: true });
+        }
+    }, [locations]);
+
     return (
-        <div
-            ref={containerRef}
-            role="region"
-            aria-label="Interactive map of saved places"
-            className="routify-leaflet-map h-[60vh] min-h-72 w-full sm:h-[44vh] sm:min-h-88"
-        />
+        <div className="relative">
+            <div
+                ref={containerRef}
+                role="region"
+                aria-label="Interactive map of saved places"
+                className="routify-leaflet-map h-[60vh] min-h-72 w-full sm:h-[44vh] sm:min-h-88"
+            />
+
+            <div
+                onDoubleClick={(e) => e.stopPropagation()}
+                className="absolute bottom-3.5 right-3.5 z-[450] flex flex-col items-end gap-2"
+            >
+                <button
+                    type="button"
+                    onClick={handleResetZoom}
+                    aria-label="Reset map zoom"
+                    title="Reset zoom"
+                    className="inline-flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-[#0F172A]/15  text-[#0F172A] shadow-[0_4px_16px_-4px_rgba(15,23,42,0.14)]  transition-colors duration-150 hover:border-[#047857]/30 hover:bg-white/75 hover:text-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] active:bg-white/85 motion-reduce:transition-none dark:border-white/15 dark:bg-[#0B1220]/40 dark:text-white dark:shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)] dark:hover:border-[#34D399]/40 dark:hover:bg-[#0B1220]/65 dark:hover:text-[#34D399] dark:active:bg-[#0B1220]/80 sm:h-10 sm:w-10"
+                >
+                    <RotateCcw aria-hidden="true" size={17} strokeWidth={2.2} />
+                </button>
+
+                <div
+                    role="group"
+                    aria-label="Map zoom controls"
+                    className="flex flex-col divide-y divide-[#0F172A]/10 overflow-hidden rounded-xl border border-[#0F172A]/15  shadow-[0_4px_16px_-4px_rgba(15,23,42,0.14)]  dark:divide-white/15 dark:border-white/15 dark:bg-[#0B1220]/40 dark:shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)]"
+                >
+                    <button
+                        type="button"
+                        onClick={() => mapRef.current?.zoomIn()}
+                        disabled={!zoomLimits.canZoomIn}
+                        aria-label="Zoom in"
+                        title="Zoom in"
+                        className="inline-flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center bg-transparent text-[#0F172A] transition-colors duration-150 hover:bg-white/40 hover:text-[#047857] focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#10B981] active:bg-white/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[#0F172A] motion-reduce:transition-none dark:text-white dark:hover:bg-white/10 dark:hover:text-[#34D399] dark:active:bg-white/15 dark:disabled:hover:bg-transparent dark:disabled:hover:text-white sm:h-10 sm:w-10"
+                    >
+                        <Plus aria-hidden="true" size={17} strokeWidth={2.25} />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => mapRef.current?.zoomOut()}
+                        disabled={!zoomLimits.canZoomOut}
+                        aria-label="Zoom out"
+                        title="Zoom out"
+                        className="inline-flex h-11 w-11 cursor-pointer touch-manipulation items-center justify-center bg-transparent text-[#0F172A] transition-colors duration-150 hover:bg-white/40 hover:text-[#047857] focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#10B981] active:bg-white/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[#0F172A] motion-reduce:transition-none dark:text-white dark:hover:bg-white/10 dark:hover:text-[#34D399] dark:active:bg-white/15 dark:disabled:hover:bg-transparent dark:disabled:hover:text-white sm:h-10 sm:w-10"
+                    >
+                        <Minus aria-hidden="true" size={17} strokeWidth={2.25} />
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 };
 
