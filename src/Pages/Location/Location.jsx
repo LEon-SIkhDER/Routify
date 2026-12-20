@@ -92,7 +92,7 @@ const Location = () => {
     const { data: locationData = {}, isLoading, isError, refetch } = useQuery({
         queryKey: ["locations", user?.email, search, owner, currentPage, favoriteFirst, limit],
         queryFn: async () => {
-            const { data: result } = await axiosInstance.get(`/locations?email=${user.email}&locationName=${search || ""}&owner=${owner || ""}&skip=${skip}&limit=${limit}&favoriteFirst=${favoriteFirst}`)
+            const { data: result } = await axiosInstance.get(`/locations?email=foisalisafs@gmail.com&locationName=${search || ""}&owner=${owner || ""}&skip=${skip}&limit=${limit}&favoriteFirst=${favoriteFirst}`)
             return result
         },
         enabled: !!user?.email && !userLoading,

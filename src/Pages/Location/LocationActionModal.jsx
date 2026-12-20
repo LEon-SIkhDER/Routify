@@ -18,8 +18,6 @@ const LocationActionModal = ({ modalRef, location }) => {
     const { theme } = useContext(AuthContext);
     if (!location) return null;
 
-
-
     return (
         <dialog ref={modalRef} className="modal modal-bottom sm:modal-middle">
             <div className="modal-box select-none rounded-t-2xl sm:rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] p-5 sm:p-6 w-full shadow-xl">

@@ -92,7 +92,7 @@ const LeafletMap = ({ locations }) => {
         const map = L.map(containerRef.current, {
             center: [23.8103, 90.4125],
             zoom: 13,
-            zoomSnap:0,
+            zoomSnap: 0,
             scrollWheelZoom: true,
         });
 
@@ -340,12 +340,84 @@ const Home = () => {
                 </div>
             </header>
 
-            
+            {/* Top 6 favorite places */}
+            <section aria-labelledby="top-favorites-heading" className="mt-7 sm:mt-9">
+                <div className="mb-3.5 flex items-center justify-between gap-3 px-0.5">
+                    <div className="flex items-center gap-2">
+                        <Heart
+                            aria-hidden="true"
+                            size={16}
+                            strokeWidth={2.2}
+                            className="shrink-0 text-[#E11D48] dark:text-[#FB7185]"
+                        />
+                        <h2
+                            id="top-favorites-heading"
+                            className="text-base font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] sm:text-lg"
+                        >
+                            Top Favorites
+                        </h2>
+                        {!favoritesLoading && topFavorites.length > 0 && (
+                            <span className="inline-flex shrink-0 items-center rounded-full border border-[#FECDD3] bg-[#FFF1F2] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#BE123C] dark:border-[#9F1239]/50 dark:bg-[#881337]/30 dark:text-[#FB7185]">
+                                {topFavorites.length}
+                                <span className="sr-only"> favorite places shown</span>
+                            </span>
+                        )}
+                    </div>
+                    <Link
+                        to="/location"
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[#047857] transition-colors duration-150 hover:bg-[#ECFDF5] hover:text-[#065F46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] motion-reduce:transition-none dark:text-[#34D399] dark:hover:bg-[#064E3B]/30 dark:hover:text-[#6EE7B7] sm:text-sm"
+                    >
+                        <span>View all</span>
+                        <ArrowUpRight aria-hidden="true" size={14} />
+                    </Link>
+                </div>
+
+                {favoritesLoading ? (
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:gap-5">
+                        {[0, 1, 2, 3, 4, 5].map((index) => (
+                            <LocationCard key={index} loading={true} />
+                        ))}
+                    </div>
+                ) : topFavorites.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:gap-5">
+                        {topFavorites.map((place) => (
+                            <LocationCard
+                                key={place._id}
+                                location={place}
+                                loading={false}
+                                onFavoriteBlocked={handleFavoriteBlocked}
+                            />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-white px-6 py-11 text-center dark:border-[#334155] dark:bg-[#111C2E]">
+                        <span
+                            aria-hidden="true"
+                            className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FECDD3] bg-[#FFF1F2] text-[#E11D48] dark:border-[#9F1239]/50 dark:bg-[#881337]/25 dark:text-[#FB7185]"
+                        >
+                            <Heart size={20} />
+                        </span>
+                        <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                            No favorite places yet
+                        </p>
+                        <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
+                            Tap the heart icon on any saved place to pin your top 6 favorites here.
+                        </p>
+                        <Link
+                            to="/location"
+                            className="mt-5 inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-xl bg-[#047857] px-5 text-sm font-semibold text-white transition-[transform,colors] duration-150 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 active:scale-[0.98] motion-reduce:transition-none dark:bg-[#34D399] dark:text-[#0B1220] dark:hover:bg-[#6EE7B7]"
+                        >
+                            <span>Browse Places</span>
+                            <ArrowUpRight aria-hidden="true" size={15} />
+                        </Link>
+                    </div>
+                )}
+            </section>
 
             {/* Map showcase card */}
             <section
                 aria-label="Explore map"
-                className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#111C2E]"
+                className="overflow-hidden mt-7 rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-[#1E293B] dark:bg-[#111C2E]"
             >
                 <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3.5 dark:border-[#1E293B] sm:px-5 sm:py-4">
                     <div className="flex min-w-0 items-center gap-3">
@@ -441,79 +513,7 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* Top 6 favorite places */}
-            <section aria-labelledby="top-favorites-heading" className="mt-7 sm:mt-9">
-                <div className="mb-3.5 flex items-center justify-between gap-3 px-0.5">
-                    <div className="flex items-center gap-2">
-                        <Heart
-                            aria-hidden="true"
-                            size={16}
-                            strokeWidth={2.2}
-                            className="shrink-0 text-[#E11D48] dark:text-[#FB7185]"
-                        />
-                        <h2
-                            id="top-favorites-heading"
-                            className="text-base font-semibold tracking-tight text-[#0F172A] dark:text-[#F1F5F9] sm:text-lg"
-                        >
-                            Top Favorites
-                        </h2>
-                        {!favoritesLoading && topFavorites.length > 0 && (
-                            <span className="inline-flex shrink-0 items-center rounded-full border border-[#FECDD3] bg-[#FFF1F2] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#BE123C] dark:border-[#9F1239]/50 dark:bg-[#881337]/30 dark:text-[#FB7185]">
-                                {topFavorites.length}
-                                <span className="sr-only"> favorite places shown</span>
-                            </span>
-                        )}
-                    </div>
-                    <Link
-                        to="/location"
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[#047857] transition-colors duration-150 hover:bg-[#ECFDF5] hover:text-[#065F46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] motion-reduce:transition-none dark:text-[#34D399] dark:hover:bg-[#064E3B]/30 dark:hover:text-[#6EE7B7] sm:text-sm"
-                    >
-                        <span>View all</span>
-                        <ArrowUpRight aria-hidden="true" size={14} />
-                    </Link>
-                </div>
 
-                {favoritesLoading ? (
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:gap-5">
-                        {[0, 1, 2, 3, 4, 5].map((index) => (
-                            <LocationCard key={index} loading={true} />
-                        ))}
-                    </div>
-                ) : topFavorites.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:gap-5">
-                        {topFavorites.map((place) => (
-                            <LocationCard
-                                key={place._id}
-                                location={place}
-                                loading={false}
-                                onFavoriteBlocked={handleFavoriteBlocked}
-                            />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#CBD5E1] bg-white px-6 py-11 text-center dark:border-[#334155] dark:bg-[#111C2E]">
-                        <span
-                            aria-hidden="true"
-                            className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FECDD3] bg-[#FFF1F2] text-[#E11D48] dark:border-[#9F1239]/50 dark:bg-[#881337]/25 dark:text-[#FB7185]"
-                        >
-                            <Heart size={20} />
-                        </span>
-                        <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                            No favorite places yet
-                        </p>
-                        <p className="mt-1 max-w-xs text-xs leading-relaxed text-[#64748B] dark:text-[#94A3B8]">
-                            Tap the heart icon on any saved place to pin your top 6 favorites here.
-                        </p>
-                        <Link
-                            to="/location"
-                            className="mt-5 inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-xl bg-[#047857] px-5 text-sm font-semibold text-white transition-[transform,colors] duration-150 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 active:scale-[0.98] motion-reduce:transition-none dark:bg-[#34D399] dark:text-[#0B1220] dark:hover:bg-[#6EE7B7]"
-                        >
-                            <span>Browse Places</span>
-                            <ArrowUpRight aria-hidden="true" size={15} />
-                        </Link>
-                    </div>
-                )}
-            </section>
         </main>
     );
 };
