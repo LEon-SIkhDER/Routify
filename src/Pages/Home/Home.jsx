@@ -95,10 +95,11 @@ const LeafletMap = ({ locations }) => {
             zoomSnap: 0,
             scrollWheelZoom: true,
         });
+        map.attributionControl.setPrefix(false);
 
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            // attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         }).addTo(map);
 
         const markersLayer = L.layerGroup().addTo(map);
@@ -137,7 +138,7 @@ const LeafletMap = ({ locations }) => {
             ref={containerRef}
             role="region"
             aria-label="Interactive map of saved places"
-            className="routify-leaflet-map h-[38vh] min-h-72 w-full sm:h-[44vh] sm:min-h-88"
+            className="routify-leaflet-map h-[60vh] min-h-72 w-full sm:h-[44vh] sm:min-h-88"
         />
     );
 };
@@ -341,7 +342,7 @@ const Home = () => {
             </header>
 
             {/* Top 6 favorite places */}
-            <section aria-labelledby="top-favorites-heading" className="mt-7 sm:mt-9">
+            {/* <section aria-labelledby="top-favorites-heading" className="mt-7 sm:mt-9">
                 <div className="mb-3.5 flex items-center justify-between gap-3 px-0.5">
                     <div className="flex items-center gap-2">
                         <Heart
@@ -412,7 +413,7 @@ const Home = () => {
                         </Link>
                     </div>
                 )}
-            </section>
+            </section> */}
 
             {/* Map showcase card */}
             <section
