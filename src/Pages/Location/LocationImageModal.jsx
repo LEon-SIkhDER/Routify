@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ImageOff, X } from 'lucide-react';
+import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 
 const LocationImageModal = ({ modalRef, images = [] }) => {
     const validImages = useMemo(
@@ -7,22 +8,36 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
         [images]
     );
     const [selectedIndex, setSelectedIndex] = useState(0);
+    const [isZoomed, setIsZoomed] = useState(false);
     const touchStartXRef = useRef(null);
+    const transformRef = useRef(null);
 
     const hasImages = validImages.length > 0;
     const hasMultiple = validImages.length > 1;
     const safeIndex = hasImages ? Math.min(selectedIndex, validImages.length - 1) : 0;
     const activeImage = hasImages ? validImages[safeIndex] : null;
 
+    const resetZoom = useCallback(() => {
+        transformRef.current?.resetTransform(0);
+        setIsZoomed(false);
+    }, []);
+
     const showPrev = useCallback(() => {
         if (!hasMultiple) return;
+        resetZoom();
         setSelectedIndex((prev) => (prev - 1 + validImages.length) % validImages.length);
-    }, [hasMultiple, validImages.length]);
+    }, [hasMultiple, resetZoom, validImages.length]);
 
     const showNext = useCallback(() => {
         if (!hasMultiple) return;
+        resetZoom();
         setSelectedIndex((prev) => (prev + 1) % validImages.length);
-    }, [hasMultiple, validImages.length]);
+    }, [hasMultiple, resetZoom, validImages.length]);
+
+    const handleSelectIndex = (index) => {
+        resetZoom();
+        setSelectedIndex(index);
+    };
 
     const handleKeyDown = (e) => {
         if (!hasMultiple) return;
@@ -36,12 +51,21 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
     };
 
     const handleTouchStart = (e) => {
-        if (!hasMultiple || e.touches.length !== 1) return;
+        if (!hasMultiple || isZoomed || e.touches.length !== 1) {
+            touchStartXRef.current = null;
+            return;
+        }
         touchStartXRef.current = e.touches[0].clientX;
     };
 
+    const handleTouchMove = (e) => {
+        if (e.touches.length > 1) {
+            touchStartXRef.current = null;
+        }
+    };
+
     const handleTouchEnd = (e) => {
-        if (!hasMultiple || touchStartXRef.current === null) return;
+        if (!hasMultiple || isZoomed || touchStartXRef.current === null) return;
         const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
         touchStartXRef.current = null;
         if (Math.abs(deltaX) < 40) return;
@@ -52,21 +76,22 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
         }
     };
 
-
     return (
         <dialog
             ref={modalRef}
             aria-label="Location photos"
             className="modal"
             onKeyDown={handleKeyDown}
+            onClose={resetZoom}
             onContextMenu={(e) => e.preventDefault()}
         >
             <div className="modal-box w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-0 shadow-2xl dark:border-[#1E293B] dark:bg-[#111C2E]">
                 {/* Photo-first stage */}
                 <div
                     onTouchStart={handleTouchStart}
+                    onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
-                    className="relative flex aspect-[4/3] max-h-[65dvh] w-full items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1220]"
+                    className="relative flex aspect-[4/3] max-h-[65dvh] w-full items-center justify-center overflow-hidden bg-[#F8FAFC] dark:bg-[#0B1220]"
                 >
                     {hasMultiple && (
                         <span
@@ -92,14 +117,41 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
                     </form>
 
                     {activeImage ? (
-                        <img
-                            src={activeImage}
-                            alt={`Location photo ${safeIndex + 1} of ${validImages.length}`}
-                            loading="lazy"
-                            decoding="async"
-                            draggable={false}
-                            className="h-full w-full select-none object-contain"
-                        />
+                        <TransformWrapper
+                            ref={transformRef}
+                            initialScale={1}
+                            minScale={1}
+                            maxScale={4}
+                            centerOnInit
+                            centerZoomedOut
+                            doubleClick={{ mode: 'toggle', step: 2.5 }}
+                            wheel={{ step: 0.2 }}
+                            pinch={{ step: 5 }}
+                            panning={{ disabled: !isZoomed }}
+                            onTransform={(_, state) => setIsZoomed(state.scale > 1.01)}
+                        >
+                            <TransformComponent
+                                wrapperStyle={{ width: '100%', height: '100%' }}
+                                contentStyle={{
+                                    width: '100%',
+                                    height: '100%',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <img
+                                    src={activeImage}
+                                    alt={`Location photo ${safeIndex + 1} of ${validImages.length}`}
+                                    loading="lazy"
+                                    decoding="async"
+                                    draggable={false}
+                                    className={`h-full w-full select-none object-contain ${
+                                        isZoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
+                                    }`}
+                                />
+                            </TransformComponent>
+                        </TransformWrapper>
                     ) : (
                         <div className="flex flex-col items-center gap-2.5 px-6 text-center">
                             <span
@@ -120,7 +172,7 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
                                 type="button"
                                 onClick={showPrev}
                                 aria-label="Previous photo"
-                                className="absolute left-3 top-1/2 hidden sm:inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/5 text-white backdrop-blur-sm transition-[transform,background-color] duration-150 hover:bg-black/65 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] motion-reduce:transition-none"
+                                className="absolute left-3 top-1/2 z-10 hidden sm:inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/5 text-white backdrop-blur-sm transition-[transform,background-color] duration-150 hover:bg-black/65 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] motion-reduce:transition-none"
                             >
                                 <ChevronLeft aria-hidden="true" size={20} strokeWidth={2} />
                             </button>
@@ -128,7 +180,7 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
                                 type="button"
                                 onClick={showNext}
                                 aria-label="Next photo"
-                                className="absolute right-3 top-1/2 hidden sm:inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/5 text-white backdrop-blur-sm transition-[transform,background-color] duration-150 hover:bg-black/65 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] motion-reduce:transition-none"
+                                className="absolute right-3 top-1/2 z-10 hidden sm:inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/5 text-white backdrop-blur-sm transition-[transform,background-color] duration-150 hover:bg-black/65 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] motion-reduce:transition-none"
                             >
                                 <ChevronRight aria-hidden="true" size={20} strokeWidth={2} />
                             </button>
@@ -145,7 +197,7 @@ const LocationImageModal = ({ modalRef, images = [] }) => {
                                 <button
                                     key={`${image}-${index}`}
                                     type="button"
-                                    onClick={() => setSelectedIndex(index)}
+                                    onClick={() => handleSelectIndex(index)}
                                     aria-label={`View photo ${index + 1}`}
                                     aria-pressed={isActive}
                                     className={`h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-xl transition-[opacity,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 motion-reduce:transition-none dark:focus-visible:ring-offset-[#111C2E] sm:h-14 sm:w-14 ${

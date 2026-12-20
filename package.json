@@ -24,6 +24,7 @@
     "react-leaflet": "^5.0.0",
     "react-loading-skeleton": "^3.5.0",
     "react-router": "^7.6.3",
+    "react-zoom-pan-pinch": "^4.4.0",
     "sweetalert2": "^11.26.26",
     "tailwindcss": "^4.1.11"
   },
