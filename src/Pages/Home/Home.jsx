@@ -340,39 +340,7 @@ const Home = () => {
                 </div>
             </header>
 
-            {/* Quick stats strip */}
-            <section
-                aria-label="Your collection at a glance"
-                className="mb-5 grid grid-cols-3 divide-x divide-[#E2E8F0] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:divide-[#1E293B] dark:border-[#1E293B] dark:bg-[#111C2E] sm:mb-7"
-            >
-                <StatCard
-                    to="/location"
-                    icon={MapPin}
-                    label="Places"
-                    value={profileInfo.totalPlaces ?? 0}
-                    loading={profileLoading}
-                    iconBg="bg-[#ECFDF5] dark:bg-[#064E3B]/50"
-                    accent="text-[#047857] dark:text-[#34D399]"
-                />
-                <StatCard
-                    to="/location"
-                    icon={Heart}
-                    label="Favorites"
-                    value={profileInfo.totalFavorites ?? 0}
-                    loading={profileLoading}
-                    iconBg="bg-[#FFF1F2] dark:bg-[#881337]/30"
-                    accent="text-[#E11D48] dark:text-[#FB7185]"
-                />
-                <StatCard
-                    to="/location"
-                    icon={Users}
-                    label="Owners"
-                    value={profileInfo.totalOwners ?? 0}
-                    loading={profileLoading}
-                    iconBg="bg-[#F1F5F9] dark:bg-[#1E293B]"
-                    accent="text-[#475569] dark:text-[#CBD5E1]"
-                />
-            </section>
+            
 
             {/* Map showcase card */}
             <section

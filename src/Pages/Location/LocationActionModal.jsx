@@ -1,8 +1,11 @@
+import { useContext } from "react";
 import { Pencil, Trash2, X } from "lucide-react";
 import { format, isValid } from "date-fns";
 import LocationDelete from "./LocationDelete";
 import EditLocation from "./EditLocation";
-import noImage from "/noImage.jpg"
+import AuthContext from "../../Context/AuthContext";
+import noImageLight from "/noImageLight.png";
+import noImageDark from "/noImageDark.png";
 
 const formatDate = (value) => {
     if (!value) return "—";
@@ -12,6 +15,7 @@ const formatDate = (value) => {
 };
 
 const LocationActionModal = ({ modalRef, location }) => {
+    const { theme } = useContext(AuthContext);
     if (!location) return null;
 
 
@@ -31,7 +35,7 @@ const LocationActionModal = ({ modalRef, location }) => {
                 {/* Location Header */}
                 <div className="flex items-center gap-3 pr-8">
                     <img
-                        src={location.images?.[0]?.image || noImage}
+                        src={location.images?.[0]?.image || (theme === "dark" ? noImageDark : noImageLight)}
                         alt={location.locationName}
                         loading="lazy"
                         decoding="async"
