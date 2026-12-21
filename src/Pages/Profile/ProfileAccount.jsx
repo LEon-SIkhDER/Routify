@@ -1,8 +1,8 @@
 import { signOut } from "firebase/auth";
-import { ChevronRight, Download, KeyRound, LogOut, Shield } from "lucide-react";
-import Swal from "sweetalert2";
+import { ChevronRight, KeyRound, LogOut, Shield } from "lucide-react";
 import { auth } from "../../../firebase.init";
 import showSwal from "../../utils/showSwal";
+import ExportData from "./ExportData";
 
 const ProfileAccount = () => {
     const handleLogout = async () => {
@@ -30,7 +30,6 @@ const ProfileAccount = () => {
             }
         });
     };
-
     return (
         <section className="mt-6">
             <div className="mb-2 px-1 flex items-center gap-1.5">
@@ -65,28 +64,7 @@ const ProfileAccount = () => {
                         <ChevronRight className="w-4 h-4 shrink-0 text-[#64748B] dark:text-[#94A3B8] transition-transform group-hover:translate-x-0.5" />
                     </button>
 
-                    {/* <button
-                        type="button"
-                        className="group w-full flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC]/80 hover:bg-[#F1F5F9] dark:bg-[#0B1220]/70 dark:hover:bg-[#0B1220] hover:border-[#A7F3D0] dark:hover:border-[#065F46] px-3.5 py-3 text-left transition-all active:scale-[0.99] cursor-pointer"
-                    >
-                        <div className="flex items-center gap-3 min-w-0">
-                            <span
-                                aria-hidden="true"
-                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#111C2E] text-[#047857] dark:text-[#34D399]"
-                            >
-                                <Download className="w-4 h-4" strokeWidth={2} />
-                            </span>
-                            <div className="min-w-0">
-                                <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
-                                    Export Saved Places
-                                </p>
-                                <p className="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">
-                                    Download a backup of your places
-                                </p>
-                            </div>
-                        </div>
-                        <ChevronRight className="w-4 h-4 shrink-0 text-[#64748B] dark:text-[#94A3B8] transition-transform group-hover:translate-x-0.5" />
-                    </button> */}
+                    <ExportData />
                 </div>
             </div>
 

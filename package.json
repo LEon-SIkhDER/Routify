@@ -17,6 +17,7 @@
     "firebase": "^13.4.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.88.0",
+    "maplibre-gl": "^6.23.0",
     "motion": "^15.0.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
