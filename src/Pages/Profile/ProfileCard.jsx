@@ -41,7 +41,7 @@ const ProfileCard = () => {
 
                     <button
                         type="button"
-                        onClick={() => editModalRef.current?.open()}
+                        onClick={() => editModalRef.current?.openPhotoPicker()}
                         aria-label="Change profile photo"
                         className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#34D399] hover:bg-[#6EE7B7] text-[#0B1220] border-2 border-white dark:border-[#111C2E] flex items-center justify-center shadow-sm transition-transform active:scale-95 cursor-pointer"
                     >

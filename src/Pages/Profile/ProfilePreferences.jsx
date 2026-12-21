@@ -151,7 +151,7 @@ const ProfilePreferences = () => {
                 </label>
 
                 {/* Default Maps */}
-                <div className="flex items-center justify-between gap-3 py-3">
+                {/* <div className="flex items-center justify-between gap-3 py-3">
                     <label
                         htmlFor="profile-default-maps"
                         className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]"
@@ -168,7 +168,7 @@ const ProfilePreferences = () => {
                         <option value="Apple Maps">Apple Maps</option>
                         <option value="Waze">Waze</option>
                     </select>
-                </div>
+                </div> */}
 
                 {/* Pagination Limit */}
                 <div className="flex items-center justify-between gap-3 py-3">

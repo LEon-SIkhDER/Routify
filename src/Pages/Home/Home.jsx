@@ -278,7 +278,7 @@ const Home = () => {
         initialData: () => (coordsCacheKey ? readHomeCache(coordsCacheKey) : undefined),
         initialDataUpdatedAt: 0,
         queryFn: async () => {
-            const { data } = await axiosInstance.get(`/coordinates?email=foisalisafs@gmail.com`);
+            const { data } = await axiosInstance.get(`/coordinates?email=${encodeURIComponent(user.email)}`);
             if (coordsCacheKey && Array.isArray(data)) {
                 writeHomeCache(coordsCacheKey, data);
             }

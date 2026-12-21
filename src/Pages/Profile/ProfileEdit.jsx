@@ -7,6 +7,7 @@ import { Camera, Lock, Mail, Pencil, Upload, UserRound, X } from "lucide-react";
 import { auth } from "../../../firebase.init";
 import AuthContext from "../../Context/AuthContext";
 import axiosInstance from "../../utils/axiosInstance";
+import ProfilePhotoCropModal from "./ProfilePhotoCropModal";
 
 const ProfileEdit = ({ ref }) => {
     const { user, refreshUser } = useContext(AuthContext);
@@ -14,10 +15,13 @@ const ProfileEdit = ({ ref }) => {
     const modalRef = useRef(null);
     const fileInputRef = useRef(null);
     const objectUrlRef = useRef(null);
+    const pendingCropUrlRef = useRef(null);
+    const quickPhotoModeRef = useRef(false);
 
     const [displayName, setDisplayName] = useState(user?.displayName || "");
     const [photoPreview, setPhotoPreview] = useState(user?.photoURL || "");
     const [photoFile, setPhotoFile] = useState(null);
+    const [pendingCrop, setPendingCrop] = useState(null);
     const [saving, setSaving] = useState(false);
 
     const revokeObjectUrl = () => {
@@ -27,31 +31,150 @@ const ProfileEdit = ({ ref }) => {
         }
     };
 
+    const revokePendingCropUrl = () => {
+        if (pendingCropUrlRef.current) {
+            URL.revokeObjectURL(pendingCropUrlRef.current);
+            pendingCropUrlRef.current = null;
+        }
+    };
+
     useEffect(() => {
-        return () => revokeObjectUrl();
+        return () => {
+            revokeObjectUrl();
+            revokePendingCropUrl();
+        };
     }, []);
 
     const handleOpen = () => {
+        quickPhotoModeRef.current = false;
         revokeObjectUrl();
+        revokePendingCropUrl();
+        setPendingCrop(null);
         setDisplayName(user?.displayName || "");
         setPhotoPreview(user?.photoURL || "");
         setPhotoFile(null);
         modalRef.current?.showModal();
     };
 
+    const handleOpenPhotoPicker = () => {
+        if (saving) return;
+        if (!auth.currentUser) {
+            toast.error("User session not found");
+            return;
+        }
+        quickPhotoModeRef.current = true;
+        fileInputRef.current?.click();
+    };
+
+    const openModalPhotoPicker = () => {
+        quickPhotoModeRef.current = false;
+        fileInputRef.current?.click();
+    };
+
     useImperativeHandle(ref, () => ({
         open: handleOpen,
+        openPhotoPicker: handleOpenPhotoPicker,
     }));
+
+    const uploadPhotoToCloudinary = async (file) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", import.meta.env.VITE_UPLOAD_PRESET);
+        const { data } = await axios.post(
+            `https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUD_NAME}/image/upload`,
+            formData
+        );
+        return data.secure_url;
+    };
 
     const handlePhotoFile = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        revokeObjectUrl();
-        const previewUrl = URL.createObjectURL(file);
-        objectUrlRef.current = previewUrl;
-        setPhotoFile(file);
-        setPhotoPreview(previewUrl);
         e.target.value = "";
+
+        if (!file.type.startsWith("image/")) {
+            quickPhotoModeRef.current = false;
+            toast.error("Please select a valid image file");
+            return;
+        }
+
+        if (file.size > 20 * 1024 * 1024) {
+            quickPhotoModeRef.current = false;
+            toast.error("Image must be smaller than 20MB");
+            return;
+        }
+
+        revokePendingCropUrl();
+        const rawUrl = URL.createObjectURL(file);
+        pendingCropUrlRef.current = rawUrl;
+        setPendingCrop({
+            src: rawUrl,
+            fileName: file.name,
+            fileType: file.type,
+        });
+    };
+
+    const handleCropCancel = () => {
+        quickPhotoModeRef.current = false;
+        revokePendingCropUrl();
+        setPendingCrop(null);
+    };
+
+    const savePhotoOnly = async (croppedFile) => {
+        if (!auth.currentUser) {
+            toast.error("User session not found");
+            return;
+        }
+
+        setSaving(true);
+        const toastId = toast.loading("Updating profile photo...");
+
+        try {
+            const finalPhotoURL = await uploadPhotoToCloudinary(croppedFile);
+
+            await updateProfile(auth.currentUser, {
+                photoURL: finalPhotoURL,
+            });
+
+            const existingName = (user?.displayName || auth.currentUser.displayName || "").trim();
+            const { data: result } = await axiosInstance.patch("/user", {
+                email: user?.email || auth.currentUser.email,
+                displayName: existingName,
+                photoURL: finalPhotoURL,
+            });
+            if (!result?.matchedCount) {
+                throw new Error("Failed to update user record");
+            }
+            queryClient.invalidateQueries({ queryKey: ["user"] });
+
+            revokeObjectUrl();
+            setPhotoFile(null);
+            setPhotoPreview(finalPhotoURL);
+            refreshUser?.();
+            toast.success("Profile photo updated", { id: toastId });
+        } catch (error) {
+            toast.error(error.message || "Failed to update profile photo", { id: toastId });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleCropComplete = (croppedFile) => {
+        const isQuickPhoto = quickPhotoModeRef.current;
+        quickPhotoModeRef.current = false;
+        revokePendingCropUrl();
+        setPendingCrop(null);
+
+        if (isQuickPhoto) {
+            savePhotoOnly(croppedFile);
+            return;
+        }
+
+        revokeObjectUrl();
+        const previewUrl = URL.createObjectURL(croppedFile);
+        objectUrlRef.current = previewUrl;
+        setPhotoFile(croppedFile);
+        setPhotoPreview(previewUrl);
     };
 
     const handleUpdateProfile = async (e) => {
@@ -75,14 +198,7 @@ const ProfileEdit = ({ ref }) => {
             let finalPhotoURL = user?.photoURL || "";
 
             if (photoFile) {
-                const formData = new FormData();
-                formData.append("file", photoFile);
-                formData.append("upload_preset", import.meta.env.VITE_UPLOAD_PRESET);
-                const { data } = await axios.post(
-                    `https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUD_NAME}/image/upload`,
-                    formData
-                );
-                finalPhotoURL = data.secure_url;
+                finalPhotoURL = await uploadPhotoToCloudinary(photoFile);
             }
 
             await updateProfile(auth.currentUser, {
@@ -160,7 +276,7 @@ const ProfileEdit = ({ ref }) => {
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={() => fileInputRef.current?.click()}
+                                    onClick={openModalPhotoPicker}
                                     aria-label="Upload profile photo"
                                     className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#34D399] hover:bg-[#6EE7B7] text-[#0B1220] border-2 border-white dark:border-[#0B1220] flex items-center justify-center shadow-sm transition-transform active:scale-95 cursor-pointer"
                                 >
@@ -171,7 +287,7 @@ const ProfileEdit = ({ ref }) => {
                             <div className="min-w-0 flex-1 space-y-1.5">
                                 <button
                                     type="button"
-                                    onClick={() => fileInputRef.current?.click()}
+                                    onClick={openModalPhotoPicker}
                                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#A7F3D0] dark:border-[#065F46] bg-[#ECFDF5] hover:bg-[#D1FAE5] dark:bg-[#064E3B]/40 dark:hover:bg-[#064E3B]/70 px-3 py-1.5 text-xs font-semibold text-[#047857] dark:text-[#34D399] transition-all active:scale-[0.98] cursor-pointer"
                                 >
                                     <Upload className="w-3.5 h-3.5" strokeWidth={2} />
@@ -181,14 +297,6 @@ const ProfileEdit = ({ ref }) => {
                                     {photoFile ? photoFile.name : "JPG, PNG or WEBP"}
                                 </p>
                             </div>
-
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept="image/*"
-                                onChange={handlePhotoFile}
-                                className="hidden"
-                            />
                         </div>
 
                         {/* Display Name */}
@@ -262,6 +370,24 @@ const ProfileEdit = ({ ref }) => {
                     <button>close</button>
                 </form>
             </dialog>
+
+            <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoFile}
+                className="hidden"
+            />
+
+            {pendingCrop && (
+                <ProfilePhotoCropModal
+                    imageSrc={pendingCrop.src}
+                    fileName={pendingCrop.fileName}
+                    fileType={pendingCrop.fileType}
+                    onCancel={handleCropCancel}
+                    onComplete={handleCropComplete}
+                />
+            )}
 
             <button
                 type="button"

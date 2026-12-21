@@ -17,8 +17,6 @@ import toast from "react-hot-toast";
 import AuthContext from "../../Context/AuthContext";
 import axiosInstance from "../../utils/axiosInstance";
 
-const BATCH_SIZE = 3;
-
 const exportFormats = [
     {
         id: "json",
@@ -66,13 +64,12 @@ const getLocalDateStamp = () => {
 };
 
 const ExportData = () => {
-    const { user, userLoading, settings } = useContext(AuthContext);
+    const { user, userLoading } = useContext(AuthContext);
 
     const dialogRef = useRef(null);
 
     const [format, setFormat] = useState("json");
     const [isExporting, setIsExporting] = useState(false);
-    const [exportProgress, setExportProgress] = useState(null);
 
     const openModal = () => dialogRef.current?.showModal();
 
@@ -87,82 +84,10 @@ const ExportData = () => {
         }
 
         setIsExporting(true);
-        setExportProgress(null);
 
         try {
             const email = encodeURIComponent(user.email);
-
-            // Fetch account (with safe fallback) and first page simultaneously
-            const [{ data: account }, { data: firstPage }] = await Promise.all([
-                axiosInstance.get(`/user?email=${email}`).catch(() => ({ data: null })),
-                axiosInstance.get(
-                    `/locations?email=${email}&locationName=&owner=&skip=0&limit=100&favoriteFirst=false`
-                ),
-            ]);
-
-            if (!Array.isArray(firstPage?.result)) {
-                throw new Error("Invalid locations response.");
-            }
-
-            const totalCount = Number(firstPage.totalCount);
-
-            if (!Number.isFinite(totalCount) || totalCount < 0) {
-                throw new Error("Invalid locations count.");
-            }
-
-            const pageSize = firstPage.result.length || 100;
-
-            if (totalCount > 0 && firstPage.result.length === 0) {
-                throw new Error("Could not retrieve saved locations.");
-            }
-
-            const savedPlaces = [...firstPage.result];
-            setExportProgress({
-                loaded: Math.min(totalCount, savedPlaces.length),
-                total: totalCount,
-            });
-
-            const pageCount = Math.ceil(totalCount / pageSize);
-            const remainingSkips = Array.from(
-                { length: Math.max(0, pageCount - 1) },
-                (_, index) => (index + 1) * pageSize
-            );
-
-            // Fetch remaining pages in small batches to avoid rate-limit/connection spikes
-            for (let i = 0; i < remainingSkips.length; i += BATCH_SIZE) {
-                const batchSkips = remainingSkips.slice(i, i + BATCH_SIZE);
-                const batchResponses = await Promise.all(
-                    batchSkips.map((skip) =>
-                        axiosInstance.get(
-                            `/locations?email=${email}&locationName=&owner=&skip=${skip}&limit=100&favoriteFirst=false`
-                        )
-                    )
-                );
-
-                for (const { data } of batchResponses) {
-                    if (!Array.isArray(data?.result)) {
-                        throw new Error("Invalid locations response.");
-                    }
-                    savedPlaces.push(...data.result);
-                }
-
-                setExportProgress({
-                    loaded: Math.min(totalCount, savedPlaces.length),
-                    total: totalCount,
-                });
-            }
-
-            const exportData = {
-                version: 1,
-                exportedAt: new Date().toISOString(),
-                account: account || {
-                    name: user.displayName || "",
-                    email: user.email,
-                    photoURL: user.photoURL || "",
-                },
-                preferences: settings || {},
-                savedPlaces,
-            };
+            const { data: exportData } = await axiosInstance.get(`/user/data?email=${email}`);
 
             const jsonData = JSON.stringify(exportData, null, 2);
 
@@ -183,11 +108,7 @@ const ExportData = () => {
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
             toast.success(
-                savedPlaces.length > 0
-                    ? `Exported ${savedPlaces.length} saved ${
-                          savedPlaces.length === 1 ? "place" : "places"
-                      }.`
-                    : "Your account data has been exported."
+                "Your account data has been exported."
             );
 
             dialogRef.current?.close();
@@ -201,14 +122,8 @@ const ExportData = () => {
             );
         } finally {
             setIsExporting(false);
-            setExportProgress(null);
         }
     };
-
-    const progressPercent =
-        exportProgress && exportProgress.total > 0
-            ? Math.min(100, Math.round((exportProgress.loaded / exportProgress.total) * 100))
-            : null;
 
     return (
         <>
@@ -412,26 +327,12 @@ const ExportData = () => {
                                 className="mt-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]/60 px-3.5 py-2.5 dark:border-[#065F46] dark:bg-[#064E3B]/20"
                             >
                                 <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#065F46] dark:text-[#A7F3D0]">
-                                    <span>
-                                        {exportProgress && exportProgress.total > 0
-                                            ? `Fetching saved places · ${exportProgress.loaded} / ${exportProgress.total}`
-                                            : "Preparing your export..."}
-                                    </span>
-                                    {progressPercent !== null && (
-                                        <span className="tabular-nums">{progressPercent}%</span>
-                                    )}
+                                    <span>Preparing your export...</span>
                                 </div>
 
                                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#D1FAE5] dark:bg-[#064E3B]">
                                     <div
-                                        className={`h-full rounded-full bg-[#047857] transition-[width] duration-200 motion-reduce:transition-none dark:bg-[#34D399] ${
-                                            progressPercent === null ? "w-1/3 animate-pulse" : ""
-                                        }`}
-                                        style={
-                                            progressPercent !== null
-                                                ? { width: `${progressPercent}%` }
-                                                : undefined
-                                        }
+                                        className="h-full w-1/3 animate-pulse rounded-full bg-[#047857] motion-reduce:animate-none dark:bg-[#34D399]"
                                     />
                                 </div>
                             </div>
