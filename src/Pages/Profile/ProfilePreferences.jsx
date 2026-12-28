@@ -3,6 +3,7 @@ import React, { useContext, useRef } from 'react';
 import AuthContext from '../../Context/AuthContext';
 import axiosInstance from '../../utils/axiosInstance';
 import toast from 'react-hot-toast';
+import RouteHistoryModal from './RouteHistoryModal';
 
 const ALLOWED_PAGINATION_LIMITS = [20, 30, 50, 100];
 
@@ -13,6 +14,8 @@ const ProfilePreferences = () => {
     const timerRef = useRef(null);
     const favoriteTimerRef = useRef(null);
     const paginationTimerRef = useRef(null);
+    const trackHistoryTimerRef = useRef(null);
+    const routeHistoryModalRef = useRef(null);
 
     const handleThemeChange = (e) => {
         const nextTheme = e.target.value
@@ -60,6 +63,33 @@ const ProfilePreferences = () => {
                 toast.error(error?.response?.data?.message || error.message || "Failed to update pagination limit");
             }
         }, 600);
+    };
+
+    const updateTrackHistory = (nextTrackHistory) => {
+        const prevTrackHistory = Boolean(settings?.trackHistory);
+        setSettings((prev) => ({ ...prev, trackHistory: nextTrackHistory }));
+
+        clearTimeout(trackHistoryTimerRef.current);
+        trackHistoryTimerRef.current = setTimeout(async () => {
+            if (!user?.email) return;
+            try {
+                await axiosInstance.patch(`/user/settings?email=${encodeURIComponent(user.email)}`, {
+                    trackHistory: nextTrackHistory,
+                });
+            } catch (error) {
+                setSettings((prev) => ({ ...prev, trackHistory: prevTrackHistory }));
+                toast.error(error?.response?.data?.message || error.message || "Failed to update preference");
+            }
+        }, 600);
+    };
+
+    const handleTrackHistoryChange = (e) => {
+        const nextTrackHistory = e.target.checked;
+        if (nextTrackHistory) {
+            routeHistoryModalRef.current?.showModal();
+            return;
+        }
+        updateTrackHistory(false);
     };
 
 
@@ -203,6 +233,33 @@ const ProfilePreferences = () => {
                     </select>
                 </div>
 
+                {/* Track Route History */}
+                <label className="flex items-center justify-between gap-3 py-3 cursor-pointer">
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                                Track Route History
+                            </p>
+                            <span className="rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#B45309] dark:border-[#92400E]/60 dark:bg-[#78350F]/30 dark:text-[#FCD34D]">
+                                Beta
+                            </span>
+                        </div>
+                        <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                            Save places when you tap Route
+                        </p>
+                    </div>
+                    <div className="relative shrink-0">
+                        <input
+                            type="checkbox"
+                            name="trackHistory"
+                            checked={Boolean(settings?.trackHistory)}
+                            onChange={handleTrackHistoryChange}
+                            className="sr-only peer"
+                        />
+                        <div className="relative w-11 h-6 rounded-full bg-[#CBD5E1] dark:bg-[#334155] peer-checked:bg-[#10B981] peer-focus-visible:ring-2 peer-focus-visible:ring-[#10B981] peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-[#111C2E] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
+                    </div>
+                </label>
+
                 {/* Notifications */}
                 {/* <label className="flex items-center justify-between gap-3 pt-3 cursor-pointer">
                         <div className="min-w-0">
@@ -225,6 +282,11 @@ const ProfilePreferences = () => {
                     </label> */}
                 </div>
             </div>
+
+            <RouteHistoryModal
+                dialogRef={routeHistoryModalRef}
+                onConfirm={() => updateTrackHistory(true)}
+            />
         </section>
     );
 };

@@ -18,7 +18,7 @@ const getCardImageUrl = (url, fallback) => {
 };
 
 const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
-    const { theme } = useContext(AuthContext);
+    const { theme, user, settings } = useContext(AuthContext);
     const fallbackImage = theme === "dark" ? noImageDark : noImageLight;
     const queryClient = useQueryClient();
     // * modal related code
@@ -100,6 +100,28 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
 
         console.log(id, "is ready to add favorite")
     }
+
+    const handleRouteClick = () => {
+        if (!settings?.trackHistory || !user?.email || !location?._id) return;
+        const baseApi = import.meta.env.VITE_BASE_API;
+        if (!baseApi) return;
+
+        fetch(`${baseApi.replace(/\/$/, "")}/history`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            keepalive: true,
+            body: JSON.stringify({
+                email: user.email,
+                locationId: location._id,
+            }),
+        })
+            .then((res) => {
+                if (res.ok) {
+                    queryClient.invalidateQueries({ queryKey: ["history"] });
+                }
+            })
+            .catch(() => {});
+    };
 
     return (
         <div
@@ -207,6 +229,7 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
                             target="_blank"
                             rel="noopener noreferrer" // ? why
                             onPointerDown={(e) => e.stopPropagation()}
+                            onClick={handleRouteClick}
                             className="inline-flex h-8 sm:h-9 items-center justify-center gap-1 rounded-xl bg-linear-to-b from-[#10B981] to-[#047857] hover:from-[#059669] hover:to-[#065F46] dark:from-[#34D399] dark:to-[#10B981] dark:hover:from-[#6EE7B7] dark:hover:to-[#34D399] px-2 text-xs font-semibold whitespace-nowrap text-white dark:text-[#0B1220] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_-4px_rgba(16,185,129,0.45)] transition-colors active:scale-[0.98]"
                         >
                             <Navigation size={12} className="shrink-0" strokeWidth={2.25} />

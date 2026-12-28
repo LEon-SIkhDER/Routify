@@ -25,6 +25,7 @@ import AddMap from "../Location/AddLocation";
 import LocationCard from "../Location/LocationCard";
 import Logo from "../../Components/Logo/Logo";
 import LocationIcon from "../../Components/LocationIcon/LocationIcon";
+import RouteHistory from "./RouteHistory";
 
 const markerIcon = L.divIcon({
     className: "routify-map-pin",
@@ -273,7 +274,7 @@ const StatCard = ({ icon, label, value, loading, iconBg, accent, to }) => {
 };
 
 const Home = () => {
-    const { user, userLoading } = useContext(AuthContext);
+    const { user, userLoading, settings } = useContext(AuthContext);
     const addModalRef = useRef(null);
 
     const handleFavoriteBlocked = useCallback(() => {
@@ -383,7 +384,7 @@ const Home = () => {
                     <div className="border-b border-[#E2E8F0] px-4 py-3.5 dark:border-[#1E293B] sm:px-5">
                         <Skeleton height={38} width="55%" borderRadius={10} />
                     </div>
-                    <div className="h-[38vh] min-h-72 sm:h-[44vh] sm:min-h-88">
+                    <div className="h-[60vh] min-h-72 sm:h-[44vh] sm:min-h-88">
                         <Skeleton height="100%" borderRadius={0} containerClassName="block h-full leading-none" />
                     </div>
                 </div>
@@ -587,7 +588,7 @@ const Home = () => {
                             </button>
                         </div>
                     ) : locationsLoading ? (
-                        <div className="h-[38vh] min-h-72 sm:h-[44vh] sm:min-h-88">
+                        <div className="h-[60vh] min-h-72 sm:h-[44vh] sm:min-h-88">
                             <Skeleton
                                 height="100%"
                                 borderRadius={0}
@@ -610,6 +611,7 @@ const Home = () => {
                 </div>
             </section>
 
+            {settings?.trackHistory && <RouteHistory />}
 
         </main>
     );

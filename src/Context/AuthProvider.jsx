@@ -19,9 +19,14 @@ const normalizeSettings = (raw) => {
                 ? inner.favoriteFirst
                 : undefined;
 
-    return resolvedFavorite === undefined
-        ? inner
-        : { ...inner, isFavorite: resolvedFavorite };
+    const resolvedTrackHistory =
+        typeof inner.trackHistory === "boolean" ? inner.trackHistory : false;
+
+    return {
+        ...inner,
+        trackHistory: resolvedTrackHistory,
+        ...(resolvedFavorite === undefined ? {} : { isFavorite: resolvedFavorite }),
+    };
 };
 
 const AuthProvider = ({ children }) => {
@@ -62,6 +67,11 @@ const AuthProvider = ({ children }) => {
     useEffect(() => {
         localStorage.setItem("theme", theme);
     }, [theme]);
+
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", currentTheme);
+        document.documentElement.classList.toggle("dark", currentTheme === "dark");
+    }, [currentTheme]);
 
     useEffect(() => {
         try {
@@ -106,7 +116,7 @@ const AuthProvider = ({ children }) => {
         let active = true;
         const fetchSettings = async () => {
             try {
-                const { data } = await axiosInstance.get(`/user/settings?email=${user.email}`);
+                const { data } = await axiosInstance.get(`/user/settings?email=${encodeURIComponent(user.email)}`);
                 if (!active || !data) return;
                 const userSettings = normalizeSettings(data);
                 setSettings(userSettings);

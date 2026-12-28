@@ -5,6 +5,7 @@ import Home from "./Pages/Home/Home";
 import Profile from "./Pages/Profile/Profile";
 import Map from "./Pages/Location/Location";
 import PrivateRoute from "./PrivateRoute/PrivateRoute";
+import RouteHistory from "./Pages/RouteHistory/RouteHistory";
 
 export const router = createBrowserRouter([
   {
@@ -28,5 +29,9 @@ export const router = createBrowserRouter([
   {
     path: "sign-up",
     Component: SignUp
+  },
+  {
+    path: "/history",
+    element: <PrivateRoute><RouteHistory /></PrivateRoute>
   }
 ]);

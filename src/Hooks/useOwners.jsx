@@ -11,7 +11,7 @@ const useOwners = () => {
             const { data: result } = await axiosInstance.get(`/owners?email=${user.email}`)
             return result
         },
-        enabled: !!user.email && !userLoading
+        enabled: !!user?.email && !userLoading
     })
     return { owners, ownersLoading }
 };
