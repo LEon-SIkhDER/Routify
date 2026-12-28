@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import axiosInstance from '../../utils/axiosInstance';
 import { useQueryClient } from '@tanstack/react-query';
 import AuthContext from '../../Context/AuthContext';
+import LocationIcon from '../../Components/LocationIcon/LocationIcon';
 
 const getCardImageUrl = (url, fallback) => {
     if (!url) return fallback;
@@ -160,8 +161,11 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
             {/* Card Content */}
             <div className="p-2.5 sm:p-3.5 space-y-1">
 
-                <h3 className="text-[13px] sm:text-[15px] font-semibold tracking-tight leading-snug text-[#0F172A] dark:text-[#F1F5F9] line-clamp-1">
-                    {location?.locationName || <Skeleton width={100}></Skeleton>}
+                <h3 className="flex min-w-0 items-center gap-1.5 text-[13px] sm:text-[15px] font-semibold tracking-tight leading-snug text-[#0F172A] dark:text-[#F1F5F9]">
+                    {!loading && <LocationIcon location={location} size={15} className="shrink-0 text-[#047857] dark:text-[#34D399]" />}
+                    <span className="min-w-0 truncate">
+                        {location?.locationName || <Skeleton width={100} />}
+                    </span>
                 </h3>
 
                 {

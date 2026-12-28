@@ -89,6 +89,7 @@ const EditLocation = ({ location, actionModalRef }) => {
             }
 
             await queryClient.invalidateQueries({ queryKey: ["locations"] });
+            queryClient.invalidateQueries({ queryKey: ["coordinates"] });
             queryClient.invalidateQueries({queryKey: ['owners']});
             queryClient.invalidateQueries({ queryKey: ["profile-info"] });
             toast.success("Updated Successfully", { id: toastId });

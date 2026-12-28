@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import L from "leaflet";
+import { createRoot } from "react-dom/client";
 import {
     AlertCircle,
     ArrowUpRight,
@@ -23,18 +24,20 @@ import axiosInstance from "../../utils/axiosInstance";
 import AddMap from "../Location/AddLocation";
 import LocationCard from "../Location/LocationCard";
 import Logo from "../../Components/Logo/Logo";
+import LocationIcon from "../../Components/LocationIcon/LocationIcon";
 
 const markerIcon = L.divIcon({
     className: "routify-map-pin",
-    html: `<div style="display:flex;align-items:center;justify-content:center;width:30px;height:38px;filter:drop-shadow(0 4px 8px rgba(4,120,87,0.45));">
-        <svg viewBox="0 0 26 34" width="30" height="38" xmlns="http://www.w3.org/2000/svg">
-            <path d="M13 33C13 33 1 20.4 1 12.8C1 6.28 6.37 1 13 1C19.63 1 25 6.28 25 12.8C25 20.4 13 33 13 33Z" fill="#10B981" stroke="#ffffff" stroke-width="2"/>
-            <circle cx="13" cy="12.5" r="4.5" fill="#0B1220"/>
+    html: `<div class="routify-map-pin-inner">
+        <svg viewBox="0 0 32 42" width="32" height="42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 40C16 40 2 25.1 2 15.5C2 7.77 8.27 1.5 16 1.5C23.73 1.5 30 7.77 30 15.5C30 25.1 16 40 16 40Z" fill="var(--pin-body)" stroke="var(--pin-stroke)" stroke-width="2"/>
+            <circle cx="16" cy="15.5" r="9.5" fill="var(--pin-icon-bg)" stroke="var(--pin-icon-ring)" stroke-width="1"/>
         </svg>
+        <span class="routify-map-pin-symbol" aria-hidden="true"></span>
     </div>`,
-    iconSize: [30, 38],
-    iconAnchor: [15, 36],
-    popupAnchor: [0, -34],
+    iconSize: [32, 42],
+    iconAnchor: [16, 40],
+    popupAnchor: [0, -38],
 });
 
 const readHomeCache = (key) => {
@@ -87,6 +90,7 @@ const LeafletMap = ({ locations }) => {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
     const markersLayerRef = useRef(null);
+    const iconRootsRef = useRef([]);
     const [zoomLimits, setZoomLimits] = useState({ canZoomIn: true, canZoomOut: true });
 
     useEffect(() => {
@@ -125,6 +129,8 @@ const LeafletMap = ({ locations }) => {
         markersLayerRef.current = markersLayer;
 
         return () => {
+            iconRootsRef.current.forEach((root) => root.unmount());
+            iconRootsRef.current = [];
             map.off("zoomend", syncZoomLimits);
             map.remove();
             mapRef.current = null;
@@ -137,13 +143,30 @@ const LeafletMap = ({ locations }) => {
         const markersLayer = markersLayerRef.current;
         if (!map || !markersLayer) return;
 
+        iconRootsRef.current.forEach((root) => root.unmount());
+        iconRootsRef.current = [];
         markersLayer.clearLayers();
+        const nextRoots = [];
 
         locations.forEach((location) => {
             const marker = L.marker([location.lat, location.lng], { icon: markerIcon });
+            if (location.locationName) {
+                marker.bindTooltip(location.locationName, {
+                    direction: "top",
+                    offset: [0, -38],
+                });
+            }
             marker.bindPopup(createPopupContent(location));
             marker.addTo(markersLayer);
+            const iconContainer = marker.getElement()?.querySelector(".routify-map-pin-symbol");
+            if (iconContainer) {
+                const iconRoot = createRoot(iconContainer);
+                iconRoot.render(<LocationIcon location={location} size={13} />);
+                nextRoots.push(iconRoot);
+            }
         });
+
+        iconRootsRef.current = nextRoots;
 
         if (locations.length > 0) {
             const bounds = L.latLngBounds(locations.map(({ lat, lng }) => [lat, lng]));
@@ -260,7 +283,7 @@ const Home = () => {
         });
     }, []);
 
-    const coordsCacheKey = user?.email ? `routify_home_coords_${user.email}` : null;
+    const coordsCacheKey = user?.email ? `routify_home_coords_v2_${user.email}` : null;
     const statsCacheKey = user?.email ? `routify_home_stats_${user.email}` : null;
     const favsCacheKey = user?.email ? `routify_home_favs_${user.email}` : null;
 
