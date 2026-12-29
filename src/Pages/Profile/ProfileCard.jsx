@@ -8,7 +8,9 @@ import ProfileEdit from "./ProfileEdit";
 const ProfileCard = () => {
     const { user, userLoading } = useContext(AuthContext);
     const editModalRef = useRef(null);
-    const provider = user?.providerData?.[0]?.providerId;
+    const providerIds = user?.providerData?.map((p) => p.providerId) || [];
+    const hasGoogle = providerIds.includes("google.com");
+    const hasPassword = providerIds.includes("password");
 
     const { data: profileInfo = {}, isLoading: profileInfoLoading } = useQuery({
         queryKey: ["profile-info", user?.email],
@@ -55,20 +57,22 @@ const ProfileCard = () => {
                 <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
                     {user?.email || "user@gmail.com"}
                 </p>
-                {
-                    provider === "google.com" &&
-                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] dark:border-[#065F46] bg-[#ECFDF5] dark:bg-[#064E3B]/50 px-2.5 py-0.5 text-[11px] font-medium text-[#047857] dark:text-[#34D399]">
-                        <img src="/google.png" alt="" aria-hidden="true" className="w-3 h-3 object-contain" />
-                        Google Connected
-                    </span>
-                }
-                {
-                    provider === "password" &&
-                    <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] dark:border-[#065F46] bg-[#ECFDF5] dark:bg-[#064E3B]/50 px-2.5 py-0.5 text-[11px] font-medium text-[#047857] dark:text-[#34D399]">
-                        <Mail className="w-3 h-3" strokeWidth={2.25} />
-                        Email &amp; Password
-                    </span>
-                }
+                {(hasGoogle || hasPassword) && (
+                    <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                        {hasGoogle && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] dark:border-[#065F46] bg-[#ECFDF5] dark:bg-[#064E3B]/50 px-2.5 py-0.5 text-[11px] font-medium text-[#047857] dark:text-[#34D399]">
+                                <img src="/google.png" alt="" aria-hidden="true" className="w-3 h-3 object-contain" />
+                                Google Connected
+                            </span>
+                        )}
+                        {hasPassword && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] dark:border-[#065F46] bg-[#ECFDF5] dark:bg-[#064E3B]/50 px-2.5 py-0.5 text-[11px] font-medium text-[#047857] dark:text-[#34D399]">
+                                <Mail className="w-3 h-3" strokeWidth={2.25} />
+                                Email &amp; Password
+                            </span>
+                        )}
+                    </div>
+                )}
                 {userLoading && (
                     <span className="mt-2 inline-block h-5 w-28 rounded-full bg-[#E2E8F0] dark:bg-[#1E293B] animate-pulse" />
                 )}

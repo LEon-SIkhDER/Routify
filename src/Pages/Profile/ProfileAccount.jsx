@@ -1,10 +1,13 @@
+import { useRef } from "react";
 import { signOut } from "firebase/auth";
 import { ChevronRight, KeyRound, LogOut, Shield } from "lucide-react";
 import { auth } from "../../../firebase.init";
 import showSwal from "../../utils/showSwal";
 import ExportData from "./ExportData";
+import PasswordSecurityModal from "./PasswordSecurityModal";
 
 const ProfileAccount = () => {
+    const securityModalRef = useRef(null);
     const handleLogout = async () => {
         showSwal({
             title: "Log out of Routify?",
@@ -32,6 +35,7 @@ const ProfileAccount = () => {
     };
     return (
         <section className="mt-6">
+            <PasswordSecurityModal ref={securityModalRef} />
             <div className="mb-2 px-1 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-[#047857] dark:text-[#34D399]" strokeWidth={2.25} />
                 <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
@@ -43,6 +47,7 @@ const ProfileAccount = () => {
                 <div className="space-y-2">
                     <button
                         type="button"
+                        onClick={() => securityModalRef.current?.open()}
                         className="group w-full flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC]/80 hover:bg-[#F1F5F9] dark:bg-[#0B1220]/70 dark:hover:bg-[#0B1220] hover:border-[#A7F3D0] dark:hover:border-[#065F46] px-3.5 py-3 text-left transition-all active:scale-[0.99] cursor-pointer"
                     >
                         <div className="flex items-center gap-3 min-w-0">

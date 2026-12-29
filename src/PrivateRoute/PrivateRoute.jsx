@@ -15,7 +15,7 @@ const PrivateRoute = ({ children }) => {
         </div>
     }
     if (!user) {
-        return <Navigate to="/sign-up" />;
+        return <Navigate to="/login" />;
     }
     return children;
 };

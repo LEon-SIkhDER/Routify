@@ -50,7 +50,7 @@ const AddMap = ({ refetch, modalRef, className }) => {
         e.preventDefault()
         if (!user || !user.email || !user.uid) {
             toast.error("User not exist")
-            navigate("/sign-up")
+            navigate("/login")
             return
         }
         modalRef.current.close()

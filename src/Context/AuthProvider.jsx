@@ -90,7 +90,18 @@ const AuthProvider = ({ children }) => {
         }
     }, [settings, user?.email]);
 
-    const refreshUser = () => setProfileVersion((prev) => prev + 1)
+    const refreshUser = async () => {
+        try {
+            if (auth.currentUser) {
+                await auth.currentUser.reload();
+                setUser(auth.currentUser);
+            }
+        } catch (error) {
+            console.error("Failed to reload user:", error);
+        } finally {
+            setProfileVersion((prev) => prev + 1);
+        }
+    };
 
     useEffect(() => {
         const subscribe = onAuthStateChanged(auth, (currentUser) => {
