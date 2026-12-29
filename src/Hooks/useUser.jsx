@@ -10,10 +10,10 @@ const useUser = () => {
     const { data: user, isLoading: userLoading } = useQuery({
         queryKey: ['user', firebaseUser?.email],
         queryFn: async () => {
-            const { data: result } = await axiosInstance.get(`/user?email=${firebaseUser?.email}`)
+            const { data: result } = await axiosInstance.get(`/user?email=${encodeURIComponent(firebaseUser.email)}`)
             return result
         },
-        enabled: !!user.email || firebaseUserLoading
+        enabled: Boolean(firebaseUser?.email) && !firebaseUserLoading
     })
     return {
         user,

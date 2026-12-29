@@ -3,14 +3,16 @@ import { updateProfile } from "firebase/auth";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { Camera, Lock, Mail, Pencil, Upload, UserRound, X } from "lucide-react";
+import { Camera, Home, Lock, Mail, Pencil, Upload, UserRound, X } from "lucide-react";
 import { auth } from "../../../firebase.init";
 import AuthContext from "../../Context/AuthContext";
+import useUser from "../../Hooks/useUser";
 import axiosInstance from "../../utils/axiosInstance";
 import ProfilePhotoCropModal from "./ProfilePhotoCropModal";
 
 const ProfileEdit = ({ ref }) => {
     const { user, refreshUser } = useContext(AuthContext);
+    const { user: dbUser } = useUser();
     const queryClient = useQueryClient();
     const modalRef = useRef(null);
     const fileInputRef = useRef(null);
@@ -19,6 +21,7 @@ const ProfileEdit = ({ ref }) => {
     const quickPhotoModeRef = useRef(false);
 
     const [displayName, setDisplayName] = useState(user?.displayName || "");
+    const [homeAddress, setHomeAddress] = useState(dbUser?.homeAddress || "");
     const [photoPreview, setPhotoPreview] = useState(user?.photoURL || "");
     const [photoFile, setPhotoFile] = useState(null);
     const [pendingCrop, setPendingCrop] = useState(null);
@@ -45,12 +48,19 @@ const ProfileEdit = ({ ref }) => {
         };
     }, []);
 
+    useEffect(() => {
+        if (!modalRef.current?.open) {
+            setHomeAddress(dbUser?.homeAddress || "");
+        }
+    }, [dbUser?.homeAddress]);
+
     const handleOpen = () => {
         quickPhotoModeRef.current = false;
         revokeObjectUrl();
         revokePendingCropUrl();
         setPendingCrop(null);
         setDisplayName(user?.displayName || "");
+        setHomeAddress(dbUser?.homeAddress || "");
         setPhotoPreview(user?.photoURL || "");
         setPhotoFile(null);
         modalRef.current?.showModal();
@@ -189,6 +199,7 @@ const ProfileEdit = ({ ref }) => {
             toast.error("Display name is required");
             return;
         }
+        const trimmedHomeAddress = homeAddress.trim();
 
         modalRef.current?.close();
         setSaving(true);
@@ -201,20 +212,23 @@ const ProfileEdit = ({ ref }) => {
                 finalPhotoURL = await uploadPhotoToCloudinary(photoFile);
             }
 
+            const { data: result } = await axiosInstance.patch("/user", {
+                email: user?.email || auth.currentUser.email,
+                displayName: trimmedName,
+                photoURL: finalPhotoURL,
+                homeAddress: trimmedHomeAddress,
+            });
+            if (!result?.matchedCount) {
+                throw new Error("Failed to update user record");
+            }
+
             await updateProfile(auth.currentUser, {
                 displayName: trimmedName,
                 photoURL: finalPhotoURL,
             });
 
-            const { data: result } = await axiosInstance.patch("/user", {
-                email: user?.email || auth.currentUser.email,
-                displayName: trimmedName,
-                photoURL: finalPhotoURL,
-            });
-            if (!result?.matchedCount) {
-                throw new Error("Failed to update user record");
-            }
             queryClient.invalidateQueries({ queryKey: ["user"] });
+            queryClient.invalidateQueries({ queryKey: ["coordinates"] });
 
             revokeObjectUrl();
             setPhotoFile(null);
@@ -223,7 +237,7 @@ const ProfileEdit = ({ ref }) => {
             toast.success("Profile updated", { id: toastId });
         } catch (error) {
             modalRef.current?.showModal();
-            toast.error(error.message || "Failed to update profile", { id: toastId });
+            toast.error(error?.response?.data?.message || error.message || "Failed to update profile", { id: toastId });
         } finally {
             setSaving(false);
         }
@@ -316,6 +330,26 @@ const ProfileEdit = ({ ref }) => {
                                 value={displayName}
                                 onChange={(e) => setDisplayName(e.target.value)}
                                 placeholder="Enter your name"
+                                className="w-full h-11 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1220] px-3.5 text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B]/70 dark:placeholder:text-[#CBD5E1]/60 outline-none transition focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/15"
+                            />
+                        </div>
+
+                        {/* Home Address */}
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor="edit-profile-home-address"
+                                className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                            >
+                                <Home className="w-4 h-4 text-[#047857] dark:text-[#34D399]" />
+                                Home Address
+                            </label>
+                            <input
+                                id="edit-profile-home-address"
+                                type="url"
+                                name="homeAddress"
+                                value={homeAddress}
+                                onChange={(e) => setHomeAddress(e.target.value)}
+                                placeholder="https://maps.app.goo.gl/..."
                                 className="w-full h-11 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#0B1220] px-3.5 text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#64748B]/70 dark:placeholder:text-[#CBD5E1]/60 outline-none transition focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/15"
                             />
                         </div>

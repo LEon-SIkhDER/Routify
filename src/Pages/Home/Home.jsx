@@ -27,19 +27,23 @@ import Logo from "../../Components/Logo/Logo";
 import LocationIcon from "../../Components/LocationIcon/LocationIcon";
 import RouteHistory from "./RouteHistory";
 
-const markerIcon = L.divIcon({
-    className: "routify-map-pin",
-    html: `<div class="routify-map-pin-inner">
+const createPinIcon = (extraClass = "") =>
+    L.divIcon({
+        className: `routify-map-pin ${extraClass}`.trim(),
+        html: `<div class="routify-map-pin-inner">
         <svg viewBox="0 0 32 42" width="32" height="42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M16 40C16 40 2 25.1 2 15.5C2 7.77 8.27 1.5 16 1.5C23.73 1.5 30 7.77 30 15.5C30 25.1 16 40 16 40Z" fill="var(--pin-body)" stroke="var(--pin-stroke)" stroke-width="2"/>
             <circle cx="16" cy="15.5" r="9.5" fill="var(--pin-icon-bg)" stroke="var(--pin-icon-ring)" stroke-width="1"/>
         </svg>
         <span class="routify-map-pin-symbol" aria-hidden="true"></span>
     </div>`,
-    iconSize: [32, 42],
-    iconAnchor: [16, 40],
-    popupAnchor: [0, -38],
-});
+        iconSize: [32, 42],
+        iconAnchor: [16, 40],
+        popupAnchor: [0, -38],
+    });
+
+const markerIcon = createPinIcon();
+const homeMarkerIcon = createPinIcon("routify-map-pin-home");
 
 const readHomeCache = (key) => {
     try {
@@ -67,7 +71,12 @@ const createPopupContent = (location) => {
     title.textContent = location.locationName || location.coordinates;
     wrapper.appendChild(title);
 
-    if (location.owner) {
+    if (location.isHome) {
+        const homeSubtitle = document.createElement("p");
+        homeSubtitle.className = "text-xs text-[#64748B] m-0";
+        homeSubtitle.textContent = "Your Home Address";
+        wrapper.appendChild(homeSubtitle);
+    } else if (location.owner) {
         const owner = document.createElement("p");
         owner.className = "text-xs text-[#64748B] m-0";
         owner.textContent = location.owner;
@@ -87,18 +96,44 @@ const createPopupContent = (location) => {
     return wrapper;
 };
 
+const focusMapView = (map, locations, { animate = false } = {}) => {
+    const homeLocation = locations.find((location) => location.isHome);
+
+    if (locations.length > 0) {
+        const bounds = L.latLngBounds(locations.map(({ lat, lng }) => [lat, lng]));
+
+        if (homeLocation) {
+            const boundsZoom = map.getBoundsZoom(bounds, false, L.point(72, 72));
+            const clampedZoom = Math.min(15, boundsZoom);
+            const targetZoom = Number.isFinite(clampedZoom) ? clampedZoom : map.getZoom();
+            map.setView([homeLocation.lat, homeLocation.lng], targetZoom, { animate });
+            return;
+        }
+
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15, animate });
+        return;
+    }
+
+    map.setView([23.8103, 90.4125], 13, { animate });
+};
+
 const LeafletMap = ({ locations }) => {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
     const markersLayerRef = useRef(null);
     const iconRootsRef = useRef([]);
     const [zoomLimits, setZoomLimits] = useState({ canZoomIn: true, canZoomOut: true });
+    const initialHomeRef = useRef(locations.find((location) => location.isHome) || null);
 
     useEffect(() => {
         if (!containerRef.current) return;
 
+        const initialCenter = initialHomeRef.current
+            ? [initialHomeRef.current.lat, initialHomeRef.current.lng]
+            : [23.8103, 90.4125];
+
         const map = L.map(containerRef.current, {
-            center: [23.8103, 90.4125],
+            center: initialCenter,
             zoom: 13,
             zoomSnap: 0,
             scrollWheelZoom: true,
@@ -150,7 +185,10 @@ const LeafletMap = ({ locations }) => {
         const nextRoots = [];
 
         locations.forEach((location) => {
-            const marker = L.marker([location.lat, location.lng], { icon: markerIcon });
+            const marker = L.marker([location.lat, location.lng], {
+                icon: location.isHome ? homeMarkerIcon : markerIcon,
+                zIndexOffset: location.isHome ? 500 : 0,
+            });
             if (location.locationName) {
                 marker.bindTooltip(location.locationName, {
                     direction: "top",
@@ -168,22 +206,13 @@ const LeafletMap = ({ locations }) => {
         });
 
         iconRootsRef.current = nextRoots;
-
-        if (locations.length > 0) {
-            const bounds = L.latLngBounds(locations.map(({ lat, lng }) => [lat, lng]));
-            map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
-        }
+        focusMapView(map, locations);
     }, [locations]);
 
     const handleResetZoom = useCallback(() => {
         const map = mapRef.current;
         if (!map) return;
-        if (locations.length > 0) {
-            const bounds = L.latLngBounds(locations.map(({ lat, lng }) => [lat, lng]));
-            map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15, animate: true });
-        } else {
-            map.setView([23.8103, 90.4125], 13, { animate: true });
-        }
+        focusMapView(map, locations, { animate: true });
     }, [locations]);
 
     return (
