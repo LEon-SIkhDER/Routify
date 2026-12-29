@@ -1,4 +1,4 @@
-import { ExternalLink, Heart, Images, Navigation, UserRound } from 'lucide-react';
+import { Check, ExternalLink, Heart, Images, Navigation, UserRound } from 'lucide-react';
 import { memo, useContext, useEffect, useRef, useState } from 'react';
 import LocationActionModal from './LocationActionModal';
 import LocationImageModal from './LocationImageModal';
@@ -17,7 +17,15 @@ const getCardImageUrl = (url, fallback) => {
     return url.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_600,c_limit/");
 };
 
-const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
+const LocationCard = ({
+    location,
+    loading,
+    onFavoriteBlocked,
+    selectionMode = false,
+    isSelected = false,
+    onToggleSelect,
+    onStartSelect,
+}) => {
     const { theme, user, settings } = useContext(AuthContext);
     const fallbackImage = theme === "dark" ? noImageDark : noImageLight;
     const queryClient = useQueryClient();
@@ -52,7 +60,7 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
     }, []);
 
     const handleTouchStart = (e) => {
-        if (loading || imageModalRef.current?.open || modalRef.current?.open) return;
+        if (loading || selectionMode || imageModalRef.current?.open || modalRef.current?.open) return;
         if (e.target.closest("dialog")) return;
         clearTimeout(timerRef.current);
         timerRef.current = setTimeout(() => {
@@ -69,12 +77,18 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
     };
 
     const handleOpenImageModal = () => {
-        if (loading) return;
+        if (loading || selectionMode) return;
         if (imageModalRef.current) {
             if (!imageModalRef.current.open) imageModalRef.current.showModal();
         } else {
             setShowImageModal(true);
         }
+    };
+
+    const handleCardClick = (e) => {
+        if (!selectionMode || loading || !location?._id) return;
+        if (e.target.closest("dialog")) return;
+        onToggleSelect?.(location._id);
     };
 
     const handleFavorite = async (e, id) => {
@@ -125,12 +139,19 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
 
     return (
         <div
+            onClick={handleCardClick}
             onPointerDown={handleTouchStart}
             onPointerUp={handleTouchEnd}
             onPointerCancel={handleTouchEnd}
             onContextMenu={(e) => e.preventDefault()}
             onDragStart={(e) => e.preventDefault()}
-            className="group active:scale-[0.99]  flex flex-col h-full overflow-hidden rounded-2xl border border-[#E2E8F0]/90 dark:border-[#1E293B] hover:border-[#A7F3D0] dark:hover:border-[#065F46] bg-white dark:bg-[#111C2E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_2px_10px_-4px_rgba(0,0,0,0.45)] dark:hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.7)] transition-[transform,box-shadow,border-color] duration-200 [content-visibility:auto] [contain-intrinsic-size:auto_280px]">
+            className={`group active:scale-[0.99] flex flex-col h-full overflow-hidden rounded-2xl border bg-white dark:bg-[#111C2E] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.14)] dark:shadow-[0_2px_10px_-4px_rgba(0,0,0,0.45)] dark:hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.7)] transition-[transform,box-shadow,border-color] duration-200 [content-visibility:auto] [contain-intrinsic-size:auto_280px] ${
+                selectionMode ? "cursor-pointer select-none" : ""
+            } ${
+                isSelected
+                    ? "border-[#FDA4AF] ring-2 ring-[#E11D48] dark:border-[#9F1239] dark:ring-[#FB7185]"
+                    : "border-[#E2E8F0]/90 dark:border-[#1E293B] hover:border-[#A7F3D0] dark:hover:border-[#065F46]"
+            }`}>
 
             {/* First Image Only */}
             <div
@@ -165,13 +186,24 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
                         <span className="truncate">{location.owner}</span>
                     </span>
                 )}
-                {
-                    !loading &&
-                    <span onClick={(e) => handleFavorite(e, location._id)} className='absolute top-0 right-0 p-2'>
-                        <Heart size={20} className={`${favorite ? "fill-red-500 text-red-500" : "text-white fill-black/15"}`} />
+                {!loading && selectionMode ? (
+                    <span
+                        aria-hidden="true"
+                        className={`absolute top-2 right-2 inline-flex h-6 w-6 items-center justify-center rounded-lg border shadow-sm transition-colors ${
+                            isSelected
+                                ? "border-[#E11D48] bg-[#E11D48] text-white dark:border-[#FB7185] dark:bg-[#FB7185] dark:text-[#0B1220]"
+                                : "border-white/80 bg-black/35 text-transparent backdrop-blur-xs"
+                        }`}
+                    >
+                        <Check size={14} strokeWidth={3} />
                     </span>
-
-                }
+                ) : (
+                    !loading && (
+                        <span onClick={(e) => handleFavorite(e, location._id)} className='absolute top-0 right-0 p-2'>
+                            <Heart size={20} className={`${favorite ? "fill-red-500 text-red-500" : "text-white fill-black/15"}`} />
+                        </span>
+                    )
+                )}
                 {!loading && location?.images?.length > 1 && (
                     <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white">
                         <Images size={10} strokeWidth={2.25} />
@@ -218,6 +250,9 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
                             target="_blank"
                             rel="noopener noreferrer" // ? why
                             onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                                if (selectionMode) e.preventDefault();
+                            }}
                             className="inline-flex h-8 sm:h-9 items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] dark:border-[#263449] bg-[#F8FAFC] hover:bg-[#F1F5F9] dark:bg-[#0B1220]/80 dark:hover:bg-[#1E293B] px-2 text-xs font-semibold whitespace-nowrap text-[#0F172A] dark:text-[#E2E8F0] transition-colors active:scale-[0.98]"
                         >
                             View
@@ -229,7 +264,13 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
                             target="_blank"
                             rel="noopener noreferrer" // ? why
                             onPointerDown={(e) => e.stopPropagation()}
-                            onClick={handleRouteClick}
+                            onClick={(e) => {
+                                if (selectionMode) {
+                                    e.preventDefault();
+                                    return;
+                                }
+                                handleRouteClick();
+                            }}
                             className="inline-flex h-8 sm:h-9 items-center justify-center gap-1 rounded-xl bg-linear-to-b from-[#10B981] to-[#047857] hover:from-[#059669] hover:to-[#065F46] dark:from-[#34D399] dark:to-[#10B981] dark:hover:from-[#6EE7B7] dark:hover:to-[#34D399] px-2 text-xs font-semibold whitespace-nowrap text-white dark:text-[#0B1220] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_4px_12px_-4px_rgba(16,185,129,0.45)] transition-colors active:scale-[0.98]"
                         >
                             <Navigation size={12} className="shrink-0" strokeWidth={2.25} />
@@ -241,7 +282,7 @@ const LocationCard = ({ location, loading, onFavoriteBlocked }) => {
 
             </div>
             {!loading && showActionModal && (
-                <LocationActionModal modalRef={modalRef} location={location} />
+                <LocationActionModal modalRef={modalRef} location={location} onSelect={onStartSelect} />
             )}
             {!loading && showImageModal && (
                 <LocationImageModal modalRef={imageModalRef} images={location.images?.map((i) => i.image)} />

@@ -1,8 +1,7 @@
-import { SquareTextAlignMiddleLeftIcon, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axiosInstance from '../../utils/axiosInstance';
 import { useQueryClient } from '@tanstack/react-query';
-import Swal from 'sweetalert2';
 import showSwal from '../../utils/showSwal';
 
 const LocationDelete = ({ id, modalRef }) => {
@@ -35,7 +34,10 @@ const LocationDelete = ({ id, modalRef }) => {
                     await queryClient.invalidateQueries({
                         queryKey: ['locations']
                     });
+                    queryClient.invalidateQueries({ queryKey: ["coordinates"] });
+                    queryClient.invalidateQueries({ queryKey: ["owners"] });
                     queryClient.invalidateQueries({ queryKey: ["profile-info"] });
+                    queryClient.invalidateQueries({ queryKey: ["history"] });
                     toast.success("Deleted", { id: toastId })
                 } catch (error) {
                     toast.error(error.message || "Something went wrong", { id: toastId })
@@ -49,11 +51,10 @@ const LocationDelete = ({ id, modalRef }) => {
         <button
             onClick={deleteLocation}
             type="button"
-            // onClick={onDelete}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FECACA] dark:border-[#7F1D1D] bg-[#FEF2F2] hover:bg-[#FEE2E2] dark:bg-[#7F1D1D]/30 dark:hover:bg-[#7F1D1D]/50 px-3.5 py-2.5 text-xs font-semibold text-[#DC2626] dark:text-[#F87171] transition-all active:scale-[0.98] cursor-pointer"
+            className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full border border-[#FECACA] dark:border-[#7F1D1D]/70 bg-[#FEF2F2] hover:bg-[#FEE2E2] dark:bg-[#7F1D1D]/20 dark:hover:bg-[#7F1D1D]/35 px-4 text-xs font-semibold text-[#DC2626] dark:text-[#F87171] transition-all active:scale-[0.98] cursor-pointer"
         >
-            <Trash2 size={14} />
-            Delete
+            <Trash2 size={15} className="shrink-0" />
+            <span>Delete Location</span>
         </button>
     );
 };

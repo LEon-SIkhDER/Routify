@@ -1,8 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import AddMap from "./AddLocation";
-import { ChevronLeft, ChevronRight, MapPin, Plus, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, Plus, Trash2, X } from "lucide-react";
 import LocationCard from "./LocationCard";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useOutletContext } from "react-router";
+import toast from "react-hot-toast";
 import AuthContext from "../../Context/AuthContext";
 import axiosInstance from "../../utils/axiosInstance";
 import useOwners from "../../Hooks/useOwners";
@@ -11,6 +13,7 @@ import NoResultFound from "../../Components/NoResultFound/NoResultFound";
 import NoDataAdded from "../../Components/NoDataAdded/NoDataAdded";
 import { AnimatePresence, motion as Motion } from "motion/react";
 import LocationFilter from "./LocationFilter";
+import LocationBulkDeleteModal from "./LocationBulkDeleteModal";
 
 const FloatingAddButton = ({ onClick }) => {
     const [showAddButton, setShowAddButton] = useState(false);
@@ -76,6 +79,11 @@ const Location = () => {
     const [owner, setOwner] = useState("")
     const [currentPage, setCurrentPage] = useState(1)
     const [favoriteFirst, setFavoriteFirst] = useState(Boolean(settings?.isFavorite) || false)
+    const [selectionMode, setSelectionMode] = useState(false)
+    const [selectedIds, setSelectedIds] = useState([])
+    const { setHideNavbar } = useOutletContext() || {}
+    const queryClient = useQueryClient()
+    const bulkDeleteModalRef = useRef(null)
 
     useEffect(() => {
         if (typeof settings?.isFavorite === "boolean") {
@@ -142,6 +150,78 @@ const Location = () => {
     // * filter related code
     const filterModalRef = useRef()
 
+    useEffect(() => {
+        setHideNavbar?.(selectionMode);
+        return () => setHideNavbar?.(false);
+    }, [selectionMode, setHideNavbar]);
+
+    useEffect(() => {
+        setSelectedIds([]);
+    }, [currentPage, search, owner, favoriteFirst, limit]);
+
+    const loadedLocations = useMemo(
+        () => (isLoading ? [] : locationData.result || []),
+        [isLoading, locationData.result]
+    );
+
+    const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+
+    const selectedLocations = useMemo(
+        () => loadedLocations.filter((loc) => loc && selectedSet.has(loc._id)),
+        [loadedLocations, selectedSet]
+    );
+
+    const handleStartSelect = useCallback((id) => {
+        setSelectionMode(true);
+        setSelectedIds([id]);
+    }, []);
+
+    const handleToggleSelect = useCallback((id) => {
+        setSelectedIds((prev) =>
+            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+        );
+    }, []);
+
+    const handleSelectAllPage = useCallback(() => {
+        setSelectedIds(loadedLocations.map((loc) => loc._id).filter(Boolean));
+    }, [loadedLocations]);
+
+    const handleClearSelection = useCallback(() => {
+        setSelectedIds([]);
+    }, []);
+
+    const handleExitSelectionMode = useCallback(() => {
+        setSelectionMode(false);
+        setSelectedIds([]);
+    }, []);
+
+    const bulkDeleteMutation = useMutation({
+        mutationFn: async (idsToDelete) => {
+            const { data } = await axiosInstance.delete("/locations", {
+                data: {
+                    ids: idsToDelete,
+                    email: user.email,
+                },
+            });
+            return data;
+        },
+        onSuccess: (result) => {
+            const count = result?.deletedCount || selectedIds.length;
+            toast.success(`Deleted ${count} ${count === 1 ? "location" : "locations"}`);
+            bulkDeleteModalRef.current?.close();
+            setSelectedIds([]);
+            setSelectionMode(false);
+            queryClient.invalidateQueries({ queryKey: ["locations"] });
+            queryClient.invalidateQueries({ queryKey: ["coordinates"] });
+            queryClient.invalidateQueries({ queryKey: ["owners"] });
+            queryClient.invalidateQueries({ queryKey: ["profile-info"] });
+            queryClient.invalidateQueries({ queryKey: ["history"] });
+        },
+        onError: (err) => {
+            toast.error(err?.response?.data?.message || err.message || "Failed to delete locations");
+        },
+    });
+
     return (
         <div className="relative isolate mx-auto w-full max-w-7xl px-2 sm:px-6 pt-5 pb-28">
             {/* Soft emerald glow behind the header */}
@@ -150,7 +230,7 @@ const Location = () => {
                 className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.14),transparent_65%)]"
             />
 
-            <FloatingAddButton onClick={() => addModalRef.current?.showModal()} />
+            {!selectionMode && <FloatingAddButton onClick={() => addModalRef.current?.showModal()} />}
 
             {/* Page header */}
             <header className="flex items-center justify-between gap-3">
@@ -178,7 +258,17 @@ const Location = () => {
                     </div>
                 </div>
 
-                <AddMap refetch={refetch} modalRef={addModalRef} className="shrink-0"></AddMap>
+                <AddMap refetch={refetch} modalRef={addModalRef} className={selectionMode ? "hidden" : "shrink-0"}></AddMap>
+                {selectionMode && (
+                    <button
+                        type="button"
+                        onClick={handleExitSelectionMode}
+                        className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-3 text-xs font-semibold text-[#E11D48] transition-colors active:scale-[0.98] dark:border-[#9F1239]/60 dark:bg-[#881337]/30 dark:text-[#FB7185] sm:px-3.5"
+                    >
+                        <X size={14} strokeWidth={2.2} />
+                        <span>Cancel</span>
+                    </button>
+                )}
             </header>
 
             {/* Search & owner filter */}
@@ -195,7 +285,15 @@ const Location = () => {
                     locations.length > 0 &&
                     <div className="mt-6 grid grid-cols-2 gap-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
                         {locations.map((location, index) => (
-                            <LocationCard key={location?._id || index} location={location} loading={isLoading} />
+                            <LocationCard
+                                key={location?._id || index}
+                                location={location}
+                                loading={isLoading}
+                                selectionMode={selectionMode}
+                                isSelected={Boolean(location?._id && selectedSet.has(location._id))}
+                                onToggleSelect={handleToggleSelect}
+                                onStartSelect={handleStartSelect}
+                            />
                         ))}
                     </div>
                 }
@@ -251,7 +349,59 @@ const Location = () => {
                 <NoDataAdded onAdd={() => addModalRef.current?.showModal()}></NoDataAdded>
             }
 
+            {selectionMode && loadedLocations.length > 0 && (
+                <div className="fixed select-none inset-x-0 bottom-4 z-50 px-4 pb-[env(safe-area-inset-bottom)]">
+                    <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white/95 px-4 py-3 shadow-xl backdrop-blur-md dark:border-[#334155] dark:bg-[#111C2E]/95">
+                        <div className="flex items-center gap-3 text-xs">
+                            <span className="font-semibold tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">
+                                {selectedIds.length} selected
+                            </span>
+                            <button
+                                type="button"
+                                onClick={
+                                    selectedIds.length === loadedLocations.length
+                                        ? handleClearSelection
+                                        : handleSelectAllPage
+                                }
+                                className="cursor-pointer font-semibold text-[#047857] hover:underline dark:text-[#34D399]"
+                            >
+                                {selectedIds.length === loadedLocations.length ? "Clear" : "Select all"}
+                            </button>
+                        </div>
 
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={handleExitSelectionMode}
+                                className="inline-flex h-9 cursor-pointer items-center rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0B1220] dark:text-[#CBD5E1] dark:hover:bg-[#1E293B]"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={selectedIds.length === 0 || bulkDeleteMutation.isPending}
+                                onClick={() => bulkDeleteModalRef.current?.showModal()}
+                                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#E11D48] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#BE123C] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#FB7185] dark:text-[#0B1220] dark:hover:bg-[#FDA4AF]"
+                            >
+                                <Trash2 size={14} />
+                                <span>Delete ({selectedIds.length})</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <LocationBulkDeleteModal
+                modalRef={bulkDeleteModalRef}
+                selectedLocations={selectedLocations}
+                onClose={() => {
+                    if (!selectionMode) {
+                        setSelectedIds([]);
+                    }
+                }}
+                onConfirmDelete={() => bulkDeleteMutation.mutate(selectedIds)}
+                isDeleting={bulkDeleteMutation.isPending}
+            />
 
         </div>
     );

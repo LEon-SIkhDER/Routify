@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import Navbar from '../Components/SharedComponents/Navbar';
 import { Outlet } from 'react-router';
 import AuthContext from '../Context/AuthContext';
@@ -9,6 +9,7 @@ const Root = () => {
     const { theme, user, userLoading, settings, paginationLimit: limit = 20 } = useContext(AuthContext)
     const queryClient = useQueryClient();
     const prefetchedEmailRef = useRef(null);
+    const [hideNavbar, setHideNavbar] = useState(false);
 
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", theme)
@@ -58,8 +59,8 @@ const Root = () => {
 
     return (
         <div className="min-h-dvh bg-[#F8FAFC] dark:bg-[#0B1220] text-[#0F172A] dark:text-[#F1F5F9] transition-colors">
-            <Outlet></Outlet>
-            <Navbar />
+            <Outlet context={{ setHideNavbar }}></Outlet>
+            {!hideNavbar && <Navbar />}
         </div>
     );
 };
