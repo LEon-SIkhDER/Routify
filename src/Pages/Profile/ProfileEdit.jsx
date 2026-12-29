@@ -156,12 +156,12 @@ const ProfileEdit = ({ ref }) => {
                 throw new Error("Failed to update user record");
             }
             queryClient.invalidateQueries({ queryKey: ["user"] });
+            toast.success("Profile photo updated", { id: toastId });
 
             revokeObjectUrl();
             setPhotoFile(null);
             setPhotoPreview(finalPhotoURL);
             refreshUser?.();
-            toast.success("Profile photo updated", { id: toastId });
         } catch (error) {
             toast.error(error.message || "Failed to update profile photo", { id: toastId });
         } finally {

@@ -909,7 +909,7 @@ const RouteHistory = () => {
 
             {/* Selection floating action bar */}
             {selectionMode && entries.length > 0 && (
-                <div className="fixed inset-x-0 bottom-4 z-40 px-4 pb-[env(safe-area-inset-bottom)]">
+                <div className="fixed select-none inset-x-0 bottom-4 z-40 px-4 pb-[env(safe-area-inset-bottom)]">
                     <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white/95 px-4 py-3 shadow-xl backdrop-blur-md dark:border-[#334155] dark:bg-[#111C2E]/95">
                         <div className="flex items-center gap-3 text-xs">
                             <span className="font-semibold tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">

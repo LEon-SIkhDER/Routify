@@ -89,10 +89,10 @@ const EditLocation = ({ location, actionModalRef }) => {
             }
 
             await queryClient.invalidateQueries({ queryKey: ["locations"] });
+            toast.success("Updated Successfully", { id: toastId });
             queryClient.invalidateQueries({ queryKey: ["coordinates"] });
             queryClient.invalidateQueries({queryKey: ['owners']});
             queryClient.invalidateQueries({ queryKey: ["profile-info"] });
-            toast.success("Updated Successfully", { id: toastId });
         } catch (error) {
             modalRef.current?.showModal();
             toast.error(error.message || "Something went wrong", { id: toastId });
